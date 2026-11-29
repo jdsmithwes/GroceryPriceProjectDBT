@@ -209,6 +209,34 @@ Sensor defects fixed the same day (they produced ~20 false CRIT events and 5-6 e
 - Alert-raised events never resolved; they now close after 72 h (the sensors carry the persistent state).
 - Transferring alert ownership suspends the alert: after any `GRANT OWNERSHIP ON ALL ALERTS`, `ALTER ALERT … RESUME` each one.
 
+## How the agents learn (2026-11-29, `08_ops_memory.sql`)
+
+Sensors still decide and humans still act; what changed is that an agent now starts from what already
+happened instead of re-deriving it from raw rows.
+
+- **Episodes.** Every agent run writes one row to `OPS_AGENT_MEMORY` (kind `episode`): the open findings it
+  saw, the head of its report, model, prompt version, and an embedding
+  (`SNOWFLAKE.CORTEX.EMBED_TEXT_768`, arctic-embed-m).
+- **Retrieval.** Before `AGENT_RUN`, `SP_RUN_AGENT` adds to the context: `since_last_run` (what was raised or
+  resolved since this agent's last run), `lessons` (the active rules), `finding_history` (per open finding: times
+  seen in 90 days, times it resolved by itself, verdicts given) and `similar_episodes` (the five closest earlier
+  runs and verdicts by cosine similarity, with how they turned out). Quiet domains are skipped entirely.
+- **Verdicts.** `CALL GROCERY_OPS.SP_OPS_VERDICT('<event_id or memory_id>', 'confirmed | false_alarm | transient |
+  fixed | ignored | noise_candidate | retired', 'note')`, or ask the control-plane agent ("mark finding X as a
+  false alarm because …"). `false_alarm`, `fixed` and `transient` also close the finding. Automatic verdicts are
+  facts only (`SP_OPS_AUTO_VERDICTS`, run by the daily sensors): a WARN/CRIT that resolved by itself within 24 h
+  is `transient`; a (check, subject) raised 3+ times in 90 days with no human reaction becomes a `check_suppress`
+  *proposal*.
+- **Lessons and proposals.** Each agent ends its report with one fenced ```json block of up to a few one-line
+  lessons and proposals. `SP_OPS_REMEMBER` stores lessons (a near-duplicate, cosine ≥ 0.92, confirms the existing
+  lesson instead of adding one) and files proposals as `proposed` in `OPS_PROPOSAL`. The owner decides:
+  `CALL GROCERY_OPS.SP_APPLY_PROPOSAL('<proposal_id>', 'approved' | 'rejected', 'why')`; approving goes through
+  the audited `SP_SET_CHECK` or inserts the runbook row. Agents never apply anything.
+- **Where to look.** `V_AGENT_LESSONS`, `V_FINDING_HISTORY`, `OPS_PROPOSAL`; dashboard tiles 9–11; the
+  control-plane agent's tools `get_lessons`, `get_proposals`, `get_similar_episodes`, `record_verdict`,
+  `decide_proposal`.
+- **Cost.** One embedding per agent run and per verdict, a few hundred tokens each: under 0.05 credit a month.
+
 ## Not done yet (as of 2026-11-15)
 
 - Build the Snowsight dashboard once from `dashboard_tiles.sql`.
