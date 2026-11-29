@@ -188,6 +188,10 @@ DECLARE
     emailed       BOOLEAN := FALSE;
     agent_failed  BOOLEAN := FALSE;
     body          VARCHAR;
+    hotspots      VARIANT := NULL;   -- cost agents get get_cost_hotspots(28) pre-computed (2026-11-29)
+    last_run_at   TIMESTAMP_TZ;      -- this agent's previous successful run
+    delta_n       NUMBER := 0;       -- findings raised or resolved since then
+    crit_open     NUMBER := 0;       -- open (not acked) CRIT findings in the domain
 BEGIN
     -- policy
     SELECT r.MODEL_TASK, p.MODEL, p.FALLBACK_MODEL, p.MAX_TOKENS, p.BUDGET_SECONDS, p.MONTHLY_TOKEN_BUDGET, p.ENABLED AND r.ENABLED, r.PROMPT_VERSION, r.INSTRUCTIONS, r.TOOLS
@@ -210,15 +214,37 @@ BEGIN
         RETURN OBJECT_CONSTRUCT('skipped', 'token budget');
     END IF;
 
+    -- what changed since this agent last ran? (2026-11-29: agents used to run on every wake-up even when
+    -- nothing had changed, re-deriving the same conclusions from 50-80k tokens of context)
+    SELECT MAX(STARTED_AT) INTO :last_run_at FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_RUN
+     WHERE AGENT_NAME = :agent_name AND STATUS = 'success' AND RUN_ID <> :run_id;
+    SELECT COUNT(*) INTO :delta_n FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_EVENT e
+     WHERE e.SOURCE IN ('sensor', 'alert') AND (:DOMAIN IN ('supervisor', 'improvement') OR e.DOMAIN = :DOMAIN)
+       AND (e.FIRST_SEEN_AT > COALESCE(:last_run_at, '1970-01-01'::TIMESTAMP_TZ) OR e.RESOLVED_AT > COALESCE(:last_run_at, '1970-01-01'::TIMESTAMP_TZ));
+    SELECT COUNT(*) INTO :crit_open FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_EVENT e
+     WHERE e.STATUS = 'open' AND e.SEVERITY = 'CRIT' AND e.SOURCE IN ('sensor', 'alert') AND (:DOMAIN IN ('supervisor', 'improvement') OR e.DOMAIN = :DOMAIN);
+
+    -- the cost agents need the spend breakdown every time: compute it once here instead of a tool round-trip
+    -- (the Haiku cost agent hit its 90 s budget on every run while calling tools)
+    IF (:DOMAIN IN ('cost', 'improvement')) THEN
+        BEGIN
+            CALL GROCERYDBTPROJECT.GROCERY_OPS.TOOL_GET_COST_HOTSPOTS(28) INTO :hotspots;
+        EXCEPTION WHEN OTHER THEN
+            hotspots := OBJECT_CONSTRUCT('error', :SQLERRM);
+        END;
+    END IF;
+
     -- context: what the sensors found (the agent sees nothing else about the world)
     context := (SELECT OBJECT_CONSTRUCT(
+        'since_last_run', OBJECT_CONSTRUCT('last_successful_run', :last_run_at, 'findings_raised_or_resolved_since', :delta_n),
+        'cost_hotspots_28d', :hotspots,
         'as_of', CURRENT_TIMESTAMP(),
         'domain', :DOMAIN,
         'mode', :MODE,
         'open_findings', (SELECT ARRAY_AGG(OBJECT_CONSTRUCT('event_id', e.EVENT_ID, 'domain', e.DOMAIN, 'check', e.CHECK_NAME, 'severity', e.SEVERITY, 'subject', e.SUBJECT, 'period', e.PERIOD_TS, 'first_seen', e.FIRST_SEEN_AT, 'message', e.MESSAGE, 'observed', e.OBSERVED, 'expected', e.EXPECTED, 'check_description', c.DESCRIPTION, 'runbook_topic', c.RUNBOOK_TOPIC, 'slo', c.SLO_NAME))
                             WITHIN GROUP (ORDER BY CASE e.SEVERITY WHEN 'CRIT' THEN 0 WHEN 'WARN' THEN 1 ELSE 2 END, e.FIRST_SEEN_AT DESC)
                           FROM (SELECT * FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_EVENT e WHERE e.STATUS IN ('open', 'acked') AND e.SOURCE IN ('sensor', 'alert')
-                                  AND (:DOMAIN IN ('supervisor', 'improvement') OR e.DOMAIN = :DOMAIN) ORDER BY FIRST_SEEN_AT DESC LIMIT 60) e
+                                  AND (:DOMAIN IN ('supervisor', 'improvement') OR e.DOMAIN = :DOMAIN) ORDER BY FIRST_SEEN_AT DESC LIMIT 30) e
                           LEFT JOIN GROCERYDBTPROJECT.GROCERY_OPS.OPS_CHECK c ON c.CHECK_NAME = e.CHECK_NAME),
         'ok_checks_today', (SELECT ARRAY_AGG(DISTINCT c.CHECK_NAME) FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_METRIC_DAILY m JOIN GROCERYDBTPROJECT.GROCERY_OPS.OPS_CHECK c ON c.CHECK_NAME = m.METRIC_NAME
                             WHERE m.METRIC_DATE = CURRENT_DATE() AND (:DOMAIN IN ('supervisor', 'improvement') OR c.DOMAIN = :DOMAIN)
@@ -231,7 +257,7 @@ BEGIN
         'registry', IFF(:DOMAIN IN ('supervisor', 'improvement'),
                         (SELECT ARRAY_AGG(OBJECT_CONSTRUCT('component', AGENT_NAME, 'kind', KIND, 'platform', PLATFORM, 'schedule', SCHEDULE_TEXT, 'model', MODEL, 'enabled', ENABLED, 'last_run_at', LAST_RUN_AT, 'last_status', LAST_STATUS, 'silent', IS_SILENT)) FROM GROCERYDBTPROJECT.GROCERY_OPS.V_REGISTRY_STATUS), NULL),
         'agent_reports_today', IFF(:DOMAIN = 'supervisor',
-                        (SELECT ARRAY_AGG(OBJECT_CONSTRUCT('agent', AGENT_NAME, 'status', STATUS, 'max_severity', MAX_SEVERITY, 'model', MODEL, 'report', LEFT(RESPONSE, 2500))) WITHIN GROUP (ORDER BY STARTED_AT)
+                        (SELECT ARRAY_AGG(OBJECT_CONSTRUCT('agent', AGENT_NAME, 'status', STATUS, 'max_severity', MAX_SEVERITY, 'model', MODEL, 'report', LEFT(RESPONSE, 1500))) WITHIN GROUP (ORDER BY STARTED_AT)
                          FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_RUN WHERE KIND = 'agent' AND AGENT_NAME <> 'agent_supervisor' AND STARTED_AT >= DATEADD(hour, -26, CURRENT_TIMESTAMP())), NULL),
         'runs_today', IFF(:DOMAIN = 'supervisor',
                         (SELECT ARRAY_AGG(OBJECT_CONSTRUCT('kind', KIND, 'agent', AGENT_NAME, 'status', STATUS, 'started_at', STARTED_AT, 'seconds', TIMESTAMPDIFF(second, STARTED_AT, ENDED_AT), 'tokens', INPUT_TOKENS + OUTPUT_TOKENS))
@@ -252,10 +278,15 @@ BEGIN
     max_sev := (SELECT COALESCE(MAX(CASE SEVERITY WHEN 'CRIT' THEN 'CRIT' END), MAX(CASE SEVERITY WHEN 'WARN' THEN 'WARN' END), 'OK')
                 FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_EVENT WHERE STATUS = 'open' AND (:DOMAIN IN ('supervisor', 'improvement') OR DOMAIN = :DOMAIN));
 
-    -- nothing to analyse and not a digest: do not spend tokens
-    IF (max_sev = 'OK' AND :MODE <> 'digest' AND :DOMAIN NOT IN ('improvement', 'supervisor')) THEN
-        UPDATE GROCERYDBTPROJECT.GROCERY_OPS.OPS_RUN SET STATUS = 'skipped', ENDED_AT = CURRENT_TIMESTAMP(), MAX_SEVERITY = 'OK', ERROR = 'no open findings' WHERE RUN_ID = :run_id;
-        RETURN OBJECT_CONSTRUCT('skipped', 'no open findings', 'domain', :DOMAIN);
+    -- nothing to analyse and not a digest: do not spend tokens.
+    -- Domain agents also skip when nothing was raised or resolved since their last successful run and no
+    -- un-acked CRIT is open (an acked CRIT is one the owner already knows about). The supervisor skips on a
+    -- quiet day too; the digest and the weekly improvement run always run.
+    IF (:MODE <> 'digest' AND :DOMAIN <> 'improvement'
+        AND (max_sev = 'OK' OR (:delta_n = 0 AND :crit_open = 0 AND :last_run_at IS NOT NULL))) THEN
+        UPDATE GROCERYDBTPROJECT.GROCERY_OPS.OPS_RUN SET STATUS = 'skipped', ENDED_AT = CURRENT_TIMESTAMP(), MAX_SEVERITY = :max_sev,
+               ERROR = IFF(:max_sev = 'OK', 'no open findings', 'nothing new since last run (' || :last_run_at::STRING || ') and no un-acked CRIT') WHERE RUN_ID = :run_id;
+        RETURN OBJECT_CONSTRUCT('skipped', IFF(:max_sev = 'OK', 'no open findings', 'nothing new since last run'), 'domain', :DOMAIN, 'max_severity', :max_sev);
     END IF;
 
     request := OBJECT_CONSTRUCT(
@@ -277,7 +308,10 @@ BEGIN
             'get_recent_runs',    OBJECT_CONSTRUCT('type', 'procedure', 'identifier', 'GROCERYDBTPROJECT.GROCERY_OPS.TOOL_GET_RECENT_RUNS',    'execution_environment', OBJECT_CONSTRUCT('type', 'warehouse', 'warehouse', 'GROCERY_OPS_WH', 'query_timeout', 30)),
             'get_cost_hotspots',  OBJECT_CONSTRUCT('type', 'procedure', 'identifier', 'GROCERYDBTPROJECT.GROCERY_OPS.TOOL_GET_COST_HOTSPOTS',  'execution_environment', OBJECT_CONSTRUCT('type', 'warehouse', 'warehouse', 'GROCERY_OPS_WH', 'query_timeout', 90))),
         'messages', ARRAY_CONSTRUCT(OBJECT_CONSTRUCT('role', 'user', 'content', ARRAY_CONSTRUCT(OBJECT_CONSTRUCT('type', 'text', 'text',
-            'Mode: ' || :MODE || '. Read every number from the finding''s observed/expected fields, whose key names state the unit (credits, pct, days, rows); check_description says what the check measures. Never treat a percentage as credits. Sensor context (JSON):\n' || TO_JSON(:context)))))
+            'Mode: ' || :MODE || '. Read every number from the finding''s observed/expected fields, whose key names state the unit (credits, pct, days, rows); check_description says what the check measures. Never treat a percentage as credits. '
+            || 'since_last_run says what changed since your previous run: lead with that, and do not repeat conclusions about findings that are no longer open. '
+            || IFF(:hotspots IS NOT NULL, 'cost_hotspots_28d already holds get_cost_hotspots(28): use it, do not call that tool. ', '')
+            || 'Sensor context (JSON):\n' || TO_JSON(:context)))))
     )::STRING;
 
     BEGIN

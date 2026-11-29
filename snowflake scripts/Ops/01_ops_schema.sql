@@ -70,10 +70,32 @@ GRANT SELECT ON ALL VIEWS IN SCHEMA GROCERYDBTPROJECT.GROCERY_INTERMEDIATE TO RO
 GRANT USAGE ON SCHEMA GROCERYDBTPROJECT.GROCERY_MARTS TO ROLE GROCERY_OPS_ROLE;
 GRANT SELECT ON ALL DYNAMIC TABLES IN SCHEMA GROCERYDBTPROJECT.GROCERY_MARTS TO ROLE GROCERY_OPS_ROLE;
 GRANT SELECT ON FUTURE DYNAMIC TABLES IN SCHEMA GROCERYDBTPROJECT.GROCERY_MARTS TO ROLE GROCERY_OPS_ROLE;
+-- MONITOR (added 2026-11-29): without it SHOW DYNAMIC TABLES returns an empty scheduling_state to the ops
+-- role and the dt_refresh_failed sensor raised a false CRIT per table every day (119 events in 30 days).
+GRANT MONITOR ON ALL DYNAMIC TABLES IN SCHEMA GROCERYDBTPROJECT.GROCERY_STAGING TO ROLE GROCERY_OPS_ROLE;
+GRANT MONITOR ON FUTURE DYNAMIC TABLES IN SCHEMA GROCERYDBTPROJECT.GROCERY_STAGING TO ROLE GROCERY_OPS_ROLE;
+GRANT MONITOR ON ALL DYNAMIC TABLES IN SCHEMA GROCERYDBTPROJECT.GROCERY_INTERMEDIATE TO ROLE GROCERY_OPS_ROLE;
+GRANT MONITOR ON FUTURE DYNAMIC TABLES IN SCHEMA GROCERYDBTPROJECT.GROCERY_INTERMEDIATE TO ROLE GROCERY_OPS_ROLE;
+GRANT MONITOR ON ALL DYNAMIC TABLES IN SCHEMA GROCERYDBTPROJECT.GROCERY_INTERMEDIATE_COMMON TO ROLE GROCERY_OPS_ROLE;
+GRANT MONITOR ON FUTURE DYNAMIC TABLES IN SCHEMA GROCERYDBTPROJECT.GROCERY_INTERMEDIATE_COMMON TO ROLE GROCERY_OPS_ROLE;
+GRANT MONITOR ON ALL DYNAMIC TABLES IN SCHEMA GROCERYDBTPROJECT.GROCERY_INTERMEDIATE_WALMART TO ROLE GROCERY_OPS_ROLE;
+GRANT MONITOR ON FUTURE DYNAMIC TABLES IN SCHEMA GROCERYDBTPROJECT.GROCERY_INTERMEDIATE_WALMART TO ROLE GROCERY_OPS_ROLE;
+GRANT MONITOR ON ALL DYNAMIC TABLES IN SCHEMA GROCERYDBTPROJECT.GROCERY_MARTS TO ROLE GROCERY_OPS_ROLE;
+GRANT MONITOR ON FUTURE DYNAMIC TABLES IN SCHEMA GROCERYDBTPROJECT.GROCERY_MARTS TO ROLE GROCERY_OPS_ROLE;
+GRANT MONITOR ON ALL DYNAMIC TABLES IN SCHEMA GROCERYDBTPROJECT.GROCERY_SEMANTIC TO ROLE GROCERY_OPS_ROLE;
+GRANT MONITOR ON FUTURE DYNAMIC TABLES IN SCHEMA GROCERYDBTPROJECT.GROCERY_SEMANTIC TO ROLE GROCERY_OPS_ROLE;
 GRANT SELECT ON ALL VIEWS IN SCHEMA GROCERYDBTPROJECT.GROCERY_MARTS TO ROLE GROCERY_OPS_ROLE;
 GRANT USAGE ON SCHEMA GROCERYDBTPROJECT.GROCERY_ML TO ROLE GROCERY_OPS_ROLE;
 GRANT SELECT ON ALL TABLES IN SCHEMA GROCERYDBTPROJECT.GROCERY_ML TO ROLE GROCERY_OPS_ROLE;
+GRANT MONITOR ON FUTURE DYNAMIC TABLES IN SCHEMA GROCERYDBTPROJECT.GROCERY_SEMANTIC TO ROLE GROCERY_OPS_ROLE;
+-- 2026-11-29: the sensors run SHOW RESOURCE MONITORS and DESCRIBE CORTEX SEARCH SERVICE as the ops role
+GRANT MONITOR ON RESOURCE MONITOR GROCERY_COMPUTE_MONITOR TO ROLE GROCERY_OPS_ROLE;
+GRANT MONITOR ON RESOURCE MONITOR GROCERY_AGENT_MONITOR TO ROLE GROCERY_OPS_ROLE;
+GRANT MONITOR ON RESOURCE MONITOR GROCERY_OPS_MONITOR TO ROLE GROCERY_OPS_ROLE;
+GRANT MONITOR ON RESOURCE MONITOR GROCERY_GUEST_MONITOR TO ROLE GROCERY_OPS_ROLE;
+GRANT USAGE ON CORTEX SEARCH SERVICE GROCERYDBTPROJECT.GROCERY_SEMANTIC.PRODUCT_SEARCH TO ROLE GROCERY_OPS_ROLE;
 GRANT MONITOR ON TASK GROCERYDBTPROJECT.GROCERY_ML.TASK_WEEKLY_PRICE_FORECAST TO ROLE GROCERY_OPS_ROLE;
+
 GRANT USAGE ON SCHEMA GROCERYDBTPROJECT.GROCERY_APP TO ROLE GROCERY_OPS_ROLE;
 GRANT SELECT ON ALL TABLES IN SCHEMA GROCERYDBTPROJECT.GROCERY_APP TO ROLE GROCERY_OPS_ROLE;
 GRANT USAGE ON SCHEMA GROCERYDBTPROJECT.GROCERY_SEMANTIC TO ROLE GROCERY_OPS_ROLE;
@@ -250,7 +272,7 @@ MERGE INTO GROCERYDBTPROJECT.GROCERY_OPS.MODEL_POLICY t
 USING (SELECT * FROM VALUES
     ('ops_ingestion',   'claude-haiku-5-5',  'llama3.3-70b',      12000,  90, 1500000, 'Pattern check and short report; cheapest adequate model'),
     ('ops_quality',     'claude-sonnet-5-5', 'claude-haiku-5-5',  20000, 150, 3000000, 'Must judge whether an outlier is real (seasonal turkey vs bad parse)'),
-    ('ops_cost',        'claude-haiku-5-5',  'llama3.3-70b',      12000,  90, 1500000, 'Arithmetic over a small table'),
+    ('ops_cost',        'claude-haiku-5-5',  'llama3.3-70b',      12000, 180, 1500000, 'Arithmetic over a small table; 180 s because 90 s timed out on every run (2026-11-29)'),
     ('ops_performance', 'claude-sonnet-5-5', 'claude-haiku-5-5',  20000, 150, 3000000, 'Diagnosis across task, refresh and pipe logs'),
     ('ops_improvement', 'claude-opus-5-5',   'claude-sonnet-5-5', 60000, 600, 1500000, 'Open-ended trade-offs once a week; reads the cost-hotspot tool, so it needs room (raised 2026-11-17 after a 240 s run returned no text)'),
     ('ops_supervisor',  'claude-sonnet-5-5', 'claude-haiku-5-5',  20000, 150, 3000000, 'Daily correlation and escalation'),
@@ -310,8 +332,8 @@ USING (SELECT * FROM VALUES
        'INSERT OVERWRITE PRODUCT_SEARCH_SOURCE from DBT_SEARCH_PRODUCT_INDEX; the service re-indexes within its 1-day lag.',
        'refill_search_source', 'Agent/README.md'),
     ('cost_spike', 'A warehouse or service used more than 3x its 28-day p90 in a day, or the month projects over its monitor',
-       'Known causes: an unscoped forecast (4.7 credits, 2026-11-15), eval runs (~0.11 credit per question), Trust Center scanner packages (~1.3 credits/day while enabled), a dbt --full-refresh of the marts.',
-       'Identify the workload by QUERY_TAG / service type; stop it if still running; decide whether to raise the monitor or change the workload.',
+       'Known causes: an unscoped forecast (4.7 credits, 2026-11-15), eval runs (~0.11 credit per question), Trust Center scanner packages (~1.3 credits/day while enabled), a dbt --full-refresh of the marts. Added 2026-11-29: Workspace Streamlit scratch apps (USER$ database, SYSTEM_COMPUTE_POOL_CPU) keep a container up for 3 days after the last click, about 2.6 credits/day, 27 credits in Nov 2026; the Trust Center Threat Intelligence package scanned daily at 1.1 credits/scan; ALERT_TASK_FAILED scanned ACCOUNT_USAGE hourly (9.9 credits/month).',
+       'Identify the workload by QUERY_TAG / service type; stop it if still running; decide whether to raise the monitor or change the workload. Container services: SHOW SERVICES IN ACCOUNT, then DROP STREAMLIT the Untitled USER$ object. Trust Center: set the package schedule weekly in Snowsight.',
        'human', 'Agent/ARCHITECTURE.md')
 ) s (TOPIC, SYMPTOM, KNOWN_CAUSE, FIX, ACTION_NAME, SOURCE_DOC)
 ON t.TOPIC = s.TOPIC
@@ -349,6 +371,7 @@ USING (SELECT * FROM VALUES
     ('task_failed_or_missed','performance', 'V_CHECK_TASKS',              NULL,  NULL, 48,  'forecast_task',     'forecast_task_failed',  '1 = a task failed or its expected slot passed without a run (0 = fine)'),
     ('dt_refresh_failed',    'performance', 'V_CHECK_DYNAMIC_TABLES',     NULL,  NULL, 48,  'marts_fresh',       'dt_stale',              '1 = dynamic table refresh failed or scheduling state SUSPENDED (0 = healthy)'),
     ('dt_lag',               'performance', 'V_CHECK_DYNAMIC_TABLES',       36,    72, 48,  'marts_fresh',       'dt_stale',              'Hours since a dynamic table last refreshed successfully'),
+    ('service_daily_credits', 'cost',       'V_CHECK_COST_SERVICE_ABS',     15,    45, 48,  'budget',            'cost_spike',            'Credits per 30 days a non-warehouse service (container services, Trust Center, agents, alerts) would use at yesterday''s rate. Added 2026-11-29: a constant 1-3 credits/day never trips the p90 spike check.'),
     ('agent_wh_queueing',    'performance', 'V_CHECK_AGENT_WAREHOUSE',       0,     1, 168, NULL,                NULL,                    'GROCERY_AGENT_WH average queued load over 7 days (Standard edition: no multi-cluster)'),
     ('agent_latency_p95',    'performance', 'V_CHECK_AGENT_WAREHOUSE',      20,    60, 168, NULL,                NULL,                    'p95 query seconds on GROCERY_AGENT_WH over 7 days'),
     ('search_stale',         'performance', 'V_CHECK_SEARCH',                8,    15, 72,  'marts_fresh',       'search_stale',          'Days since PRODUCT_SEARCH data_timestamp'),
@@ -378,7 +401,7 @@ USING (SELECT * FROM VALUES
     ('ops_task_friday',             'task',    'ingestion',  'snowflake', 'GROCERYDBTPROJECT.GROCERY_OPS.TASK_OPS_FRI', 'Fridays 23:30 ET', 168, NULL, 'Ingestion sensors after the Friday job'),
     ('ops_task_saturday',           'task',    'ingestion',  'snowflake', 'GROCERYDBTPROJECT.GROCERY_OPS.TASK_OPS_SAT', 'Saturdays 16:00 ET', 168, NULL, 'Ingestion sensors after the Saturday job'),
     ('ops_task_weekly',             'task',    'supervisor', 'snowflake', 'GROCERYDBTPROJECT.GROCERY_OPS.TASK_OPS_WEEKLY', 'Sundays 09:00 ET', 168, NULL, 'Full sensors, all agents, continuous improvement, digest'),
-    ('agent_ingestion',             'agent',   'ingestion',  'snowflake', 'SP_RUN_AGENT(ingestion)', 'Fri/Sat/Sun', 72, 'ops_ingestion', 'Did the Friday/Saturday jobs run as planned'),
+    ('agent_ingestion',             'agent',   'ingestion',  'snowflake', 'SP_RUN_AGENT(ingestion)', 'Fri/Sat/Sun', 168, 'ops_ingestion', 'Did the Friday/Saturday jobs run as planned'),
     ('agent_quality',               'agent',   'quality',    'snowflake', 'SP_RUN_AGENT(quality)', 'daily + Sunday', 24, 'ops_quality', 'Is new data legitimate; outliers'),
     ('agent_cost',                  'agent',   'cost',       'snowflake', 'SP_RUN_AGENT(cost)', 'daily', 24, 'ops_cost', 'Spend vs baseline and budget'),
     ('agent_performance',           'agent',   'performance','snowflake', 'SP_RUN_AGENT(performance)', 'daily', 24, 'ops_performance', 'Failures, lag, latency, eval score'),
@@ -457,16 +480,29 @@ $$;
 
 -- Registry status: last run per component, from OPS_RUN
 CREATE OR REPLACE VIEW GROCERYDBTPROJECT.GROCERY_OPS.V_REGISTRY_STATUS AS
+-- Last run per component. Agents and sensors log OPS_RUN rows under their own name; tasks never did, so
+-- (fixed 2026-11-29) a task's last run comes from ACCOUNT_USAGE.TASK_HISTORY matched on RUNTIME_OBJECT.
+-- TASK_HISTORY lags up to 45 min, well inside the 1.5 x interval silence window.
+WITH ops_runs AS (
+    SELECT AGENT_NAME, MAX(STARTED_AT) AS LAST_RUN_AT, MAX_BY(STATUS, STARTED_AT) AS LAST_STATUS
+    FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_RUN GROUP BY 1
+), task_runs AS (
+    SELECT DATABASE_NAME || '.' || SCHEMA_NAME || '.' || NAME AS RUNTIME_OBJECT,
+           MAX(COALESCE(COMPLETED_TIME, QUERY_START_TIME)) AS LAST_RUN_AT,
+           LOWER(MAX_BY(STATE, COALESCE(COMPLETED_TIME, QUERY_START_TIME))) AS LAST_STATUS
+    FROM SNOWFLAKE.ACCOUNT_USAGE.TASK_HISTORY
+    WHERE DATABASE_NAME = 'GROCERYDBTPROJECT' AND STATE IN ('SUCCEEDED', 'FAILED', 'FAILED_AND_AUTO_SUSPENDED', 'CANCELLED')
+      AND SCHEDULED_TIME >= DATEADD(day, -21, CURRENT_TIMESTAMP())
+    GROUP BY 1
+)
 SELECT r.*,
-       lr.LAST_RUN_AT, lr.LAST_STATUS,
+       COALESCE(IFF(r.KIND = 'task', tr.LAST_RUN_AT, NULL), lr.LAST_RUN_AT) AS LAST_RUN_AT,
+       COALESCE(IFF(r.KIND = 'task', tr.LAST_STATUS, NULL), lr.LAST_STATUS) AS LAST_STATUS,
        IFF(r.ENABLED AND r.EXPECTED_INTERVAL_HOURS IS NOT NULL
-           AND COALESCE(lr.LAST_RUN_AT, r.CREATED_AT) < DATEADD(hour, -1.5 * r.EXPECTED_INTERVAL_HOURS, CURRENT_TIMESTAMP()),
+           AND COALESCE(IFF(r.KIND = 'task', tr.LAST_RUN_AT, NULL), lr.LAST_RUN_AT, r.CREATED_AT) < DATEADD(hour, -1.5 * r.EXPECTED_INTERVAL_HOURS, CURRENT_TIMESTAMP()),
            TRUE, FALSE) AS IS_SILENT,
        mp.MODEL, mp.ENABLED AS MODEL_ENABLED
 FROM GROCERYDBTPROJECT.GROCERY_OPS.AGENT_REGISTRY r
-LEFT JOIN (
-    SELECT AGENT_NAME, MAX(STARTED_AT) AS LAST_RUN_AT,
-           MAX_BY(STATUS, STARTED_AT) AS LAST_STATUS
-    FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_RUN GROUP BY 1
-) lr ON lr.AGENT_NAME = r.AGENT_NAME
+LEFT JOIN ops_runs lr ON lr.AGENT_NAME = r.AGENT_NAME
+LEFT JOIN task_runs tr ON tr.RUNTIME_OBJECT = r.RUNTIME_OBJECT
 LEFT JOIN GROCERYDBTPROJECT.GROCERY_OPS.MODEL_POLICY mp ON mp.MODEL_TASK = r.MODEL_TASK;

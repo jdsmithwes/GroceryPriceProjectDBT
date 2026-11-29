@@ -505,12 +505,17 @@ BEGIN
 END;
 $$;
 
--- Hourly, serverless like the other alerts: billed guest spend at/over the cap and access not yet closed
+-- Every 3 h, serverless like the other alerts: billed guest spend at/over the cap and access not yet closed.
+-- 2026-11-29: was hourly (2.4 credits in 30 days). The ACCOUNT_USAGE read now runs only when a guest
+-- session started in the last 4 h; a session is capped at 0.25 credit, so 3 h of lag cannot breach the cap.
 CREATE OR REPLACE ALERT GROCERYDBTPROJECT.GROCERY_OPS.ALERT_GUEST_BUDGET
-    SCHEDULE = '60 minute'
-    IF (EXISTS (SELECT 1 FROM GROCERYDBTPROJECT.GROCERY_OPS.V_CHECK_GUEST_SPEND WHERE SEVERITY = 'CRIT'
-                  AND NOT EXISTS (SELECT 1 FROM GROCERYDBTPROJECT.GROCERY_APP.GUEST_SETTING
-                                  WHERE KEY = 'access_disabled_until' AND TRY_TO_TIMESTAMP_TZ(VALUE) > CURRENT_TIMESTAMP())))
+    SCHEDULE = '180 minute'
+    IF (EXISTS (SELECT 1
+                FROM (SELECT 1 AS recent FROM GROCERYDBTPROJECT.GROCERY_APP.GUEST_SESSION
+                      WHERE STARTED_AT >= DATEADD(hour, -4, CURRENT_TIMESTAMP()) LIMIT 1) g
+                WHERE EXISTS (SELECT 1 FROM GROCERYDBTPROJECT.GROCERY_OPS.V_CHECK_GUEST_SPEND WHERE SEVERITY = 'CRIT'
+                                AND NOT EXISTS (SELECT 1 FROM GROCERYDBTPROJECT.GROCERY_APP.GUEST_SETTING
+                                                WHERE KEY = 'access_disabled_until' AND TRY_TO_TIMESTAMP_TZ(VALUE) > CURRENT_TIMESTAMP()))))
     THEN CALL GROCERYDBTPROJECT.GROCERY_OPS.SP_GUEST_BUDGET_TRIP();
 
 GRANT OWNERSHIP ON VIEW GROCERYDBTPROJECT.GROCERY_OPS.V_CHECK_GUEST_SPEND TO ROLE GROCERY_OPS_ROLE COPY CURRENT GRANTS;
