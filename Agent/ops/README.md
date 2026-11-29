@@ -185,6 +185,30 @@ re-COPY through the pipes → `dbtg build --target dev --full-refresh` rebuilds
 every mart. `GROCERY_OPS` tables are rebuildable from the scripts; events
 and runs are history, not state the product depends on.
 
+## Cost review and fixes (2026-11-29)
+
+Thirty days of ACCOUNT_USAGE showed about 103 credits against the 20-credit budget. Where it went and
+what changed (details in `~/.claude/plans/cost-and-agent-learning-review.md`):
+
+| Item | 30-day credits | Cause | Fix |
+|---|---|---|---|
+| Snowpark Container Services | 27.4 | Four "Untitled" Streamlit scratch apps in the personal Snowsight workspace (`USER$…`), each a container on `SYSTEM_COMPUTE_POOL_CPU` that stays up 3 days after the last click | Dropped. Never create Streamlit files in Workspaces; the owner app is uploaded to a stage and runs on a warehouse. New check `service_daily_credits` flags any non-warehouse service over 15 credits/30 d (CRIT at 45). |
+| Trust Center | 25.6 | Threat Intelligence scanner package scanning daily (~1.1 credits a scan) | Owner action in Snowsight: Monitoring → Trust Center → Scanner Packages → Threat Intelligence → weekly or off (no account-level SQL for the schedule). Security Essentials is free. |
+| Serverless alerts | 12.9 | `ALERT_TASK_FAILED` scanned `ACCOUNT_USAGE.TASK_HISTORY` hourly (9.9); `ALERT_GUEST_BUDGET` hourly (2.4) | Task alert reads `INFORMATION_SCHEMA.TASK_HISTORY` every 6 h; guest alert every 3 h and only after a guest session in the last 4 h. |
+| Cortex Agents | 14.3 | 9.3 was the 11-15 eval run; ops agents ~0.3/day on 50-80k-token contexts, and the cost agent timed out on every run | `SP_RUN_AGENT` skips a domain when nothing was raised or resolved since its last run and no un-acked CRIT is open; `cost_hotspots_28d` is pre-computed into the cost/improvement context (no tool round-trips); open findings capped at 30, agent reports at 1,500 chars; `ops_cost` budget 180 s. |
+
+Sensor defects fixed the same day (they produced ~20 false CRIT events and 5-6 emails a day since 11-21):
+
+- `dt_refresh_failed`: `SHOW DYNAMIC TABLES` returned an empty `scheduling_state` to the ops role (no MONITOR
+  grant) and the sensor read '' as "not ACTIVE". MONITOR granted on all/future dynamic tables; '' is now unknown, not CRIT.
+- `component_silent`: tasks never log `OPS_RUN` rows, so `V_REGISTRY_STATUS` said "has not run since ever".
+  Tasks now report through `ACCOUNT_USAGE.TASK_HISTORY` matched on `RUNTIME_OBJECT`; `agent_ingestion` expects 168 h (Fri/Sat only).
+- `resource_monitor_used`: `ACCOUNT_USAGE.RESOURCE_MONITORS` stopped being readable from the owner's-rights
+  procedure on 11-27; the sensor now snapshots `SHOW RESOURCE MONITORS` into `OPS_MONITOR_SNAPSHOT`.
+- `search_stale`: the ops role had no USAGE on the Cortex Search service; granted.
+- Alert-raised events never resolved; they now close after 72 h (the sensors carry the persistent state).
+- Transferring alert ownership suspends the alert: after any `GRANT OWNERSHIP ON ALL ALERTS`, `ALTER ALERT … RESUME` each one.
+
 ## Not done yet (as of 2026-11-15)
 
 - Build the Snowsight dashboard once from `dashboard_tiles.sql`.

@@ -396,6 +396,29 @@ SELECT 'service_daily_spike' AS CHECK_NAME, COALESCE(y.SERVICE_TYPE, b.SERVICE_T
        COALESCE(y.SERVICE_TYPE, b.SERVICE_TYPE) || ' used ' || ROUND(COALESCE(y.credits, 0), 2) || ' credits yesterday (28-day p90 ' || ROUND(COALESCE(b.p90, 0), 2) || ')' AS MESSAGE
 FROM b FULL OUTER JOIN y ON y.SERVICE_TYPE = b.SERVICE_TYPE, c;
 
+CREATE OR REPLACE VIEW GROCERYDBTPROJECT.GROCERY_OPS.V_CHECK_COST_SERVICE_ABS AS
+-- Added 2026-11-29. The spike check compares with the service's own 28-day p90, so a constant daily
+-- charge (Trust Center scans 1.1/day, a forgotten Workspace Streamlit container 2.6/day) never trips it.
+-- This one is absolute: any non-warehouse service over WARN/CRIT credits yesterday is a finding.
+WITH y AS (
+    SELECT SERVICE_TYPE, SUM(CREDITS_USED) AS credits
+    FROM SNOWFLAKE.ACCOUNT_USAGE.METERING_DAILY_HISTORY
+    WHERE USAGE_DATE = DATEADD(day, -1, CURRENT_DATE()) AND SERVICE_TYPE <> 'WAREHOUSE_METERING' GROUP BY 1
+), c AS (SELECT * FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_CHECK WHERE CHECK_NAME = 'service_daily_credits')
+SELECT 'service_daily_credits' AS CHECK_NAME, y.SERVICE_TYPE AS SUBJECT, DATEADD(day, -1, CURRENT_DATE())::VARCHAR AS PERIOD_KEY, DATEADD(day, -1, CURRENT_DATE())::TIMESTAMP_TZ AS PERIOD_TS,
+       -- metric = credits per 30 days at yesterday's rate (OPS_CHECK thresholds are whole numbers)
+       ROUND(y.credits * 30, 1) AS METRIC_VALUE,
+       OBJECT_CONSTRUCT('credits_yesterday', ROUND(y.credits, 3), 'credits_per_30d_at_this_rate', ROUND(y.credits * 30, 1)) AS OBSERVED,
+       OBJECT_CONSTRUCT('max_credits_per_30d_warn', c.WARN_THRESHOLD, 'max_credits_per_30d_crit', c.CRIT_THRESHOLD) AS EXPECTED,
+       CASE WHEN y.credits * 30 >= c.CRIT_THRESHOLD THEN 'CRIT' WHEN y.credits * 30 >= c.WARN_THRESHOLD THEN 'WARN' ELSE 'OK' END AS SEVERITY,
+       y.SERVICE_TYPE || ' used ' || ROUND(y.credits, 2) || ' credits yesterday (' || ROUND(y.credits * 30, 0) || '/month at this rate). '
+       || CASE y.SERVICE_TYPE WHEN 'SNOWPARK_CONTAINER_SERVICES' THEN 'Look for a Workspace Streamlit or notebook container: SHOW SERVICES IN ACCOUNT; drop the Untitled object.'
+                              WHEN 'TRUST_CENTER' THEN 'A scanner package is scheduled daily; set it weekly in Snowsight > Trust Center > Scanner Packages.'
+                              WHEN 'SERVERLESS_ALERTS' THEN 'An alert condition is expensive or too frequent; see 04_ops_alerts.sql.'
+                              WHEN 'CORTEX_AGENTS' THEN 'Agent tokens: check OPS_RUN input_tokens per run and CORTEX_AGENT_USAGE_HISTORY.'
+                              ELSE '' END AS MESSAGE
+FROM y, c;
+
 CREATE OR REPLACE VIEW GROCERYDBTPROJECT.GROCERY_OPS.V_CHECK_COST_PROJECTION AS
 WITH grp_credits AS (
     SELECT CASE WHEN WAREHOUSE_NAME = 'COMPUTE_WH' THEN 'GROCERY_COMPUTE_MONITOR'
@@ -420,10 +443,16 @@ SELECT 'monthly_projection' AS CHECK_NAME, r.grp AS SUBJECT, TO_VARCHAR(CURRENT_
        r.grp || ': ' || ROUND(r.mtd_credits, 1) || ' credits month-to-date, projecting ' || ROUND(r.mtd_credits / GREATEST(r.dom, 1) * r.dim, 1) || ' of ' || r.quota AS MESSAGE
 FROM rows_ r CROSS JOIN c;
 
+-- 2026-11-29: ACCOUNT_USAGE.RESOURCE_MONITORS stopped being readable from the owner's-rights procedure
+-- (daily sensor_error since 11-27), so SP_RUN_SENSORS now snapshots SHOW RESOURCE MONITORS into
+-- OPS_MONITOR_SNAPSHOT (cost / all domains) and this view reads the snapshot.
+CREATE TABLE IF NOT EXISTS GROCERYDBTPROJECT.GROCERY_OPS.OPS_MONITOR_SNAPSHOT (
+    NAME VARCHAR, CREDIT_QUOTA NUMBER(18,2), USED_CREDITS NUMBER(18,4), FREQUENCY VARCHAR, CAPTURED_AT TIMESTAMP_TZ DEFAULT CURRENT_TIMESTAMP()
+);
 CREATE OR REPLACE VIEW GROCERYDBTPROJECT.GROCERY_OPS.V_CHECK_MONITORS AS
 WITH m AS (
-    SELECT NAME, CREDIT_QUOTA, USED_CREDITS FROM SNOWFLAKE.ACCOUNT_USAGE.RESOURCE_MONITORS
-    WHERE NAME LIKE 'GROCERY%' QUALIFY ROW_NUMBER() OVER (PARTITION BY NAME ORDER BY CREATED DESC) = 1
+    SELECT NAME, CREDIT_QUOTA, USED_CREDITS FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_MONITOR_SNAPSHOT
+    WHERE NAME LIKE 'GROCERY%' QUALIFY ROW_NUMBER() OVER (PARTITION BY NAME ORDER BY CAPTURED_AT DESC) = 1
 ), c AS (SELECT * FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_CHECK WHERE CHECK_NAME = 'resource_monitor_used')
 SELECT 'resource_monitor_used' AS CHECK_NAME, m.NAME AS SUBJECT, TO_VARCHAR(CURRENT_DATE(), 'YYYY-MM') AS PERIOD_KEY, CURRENT_TIMESTAMP() AS PERIOD_TS,  -- month-scoped: PERIOD_KEY dedups, PERIOD_TS must stay recent
        ROUND(100 * m.USED_CREDITS / NULLIF(m.CREDIT_QUOTA, 0), 1) AS METRIC_VALUE,
@@ -637,6 +666,17 @@ BEGIN
             INSERT INTO GROCERYDBTPROJECT.GROCERY_OPS.sensor_results VALUES ('search_stale', 'GROCERY_SEMANTIC.PRODUCT_SEARCH', CURRENT_DATE()::VARCHAR, CURRENT_TIMESTAMP(), NULL, NULL, NULL, 'WARN', 'could not DESCRIBE the search service: ' || :SQLERRM);
         END;
     END IF;
+    IF (:DOMAIN IN ('cost', 'all')) THEN
+        BEGIN
+            SHOW RESOURCE MONITORS;
+            INSERT INTO GROCERYDBTPROJECT.GROCERY_OPS.OPS_MONITOR_SNAPSHOT (NAME, CREDIT_QUOTA, USED_CREDITS, FREQUENCY)
+            SELECT "name", TRY_TO_NUMBER("credit_quota"::STRING, 18, 2), TRY_TO_NUMBER("used_credits"::STRING, 18, 4), "frequency"::STRING
+            FROM TABLE(RESULT_SCAN(LAST_QUERY_ID())) WHERE "name" LIKE 'GROCERY%';
+            DELETE FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_MONITOR_SNAPSHOT WHERE CAPTURED_AT < DATEADD(day, -45, CURRENT_TIMESTAMP());
+        EXCEPTION WHEN OTHER THEN
+            INSERT INTO GROCERYDBTPROJECT.GROCERY_OPS.sensor_results VALUES ('resource_monitor_used', 'sensor_error', CURRENT_DATE()::VARCHAR, CURRENT_TIMESTAMP(), NULL, NULL, NULL, 'WARN', 'SHOW RESOURCE MONITORS failed: ' || :SQLERRM);
+        END;
+    END IF;
     IF (:DOMAIN IN ('performance', 'all')) THEN
         BEGIN
             SHOW DYNAMIC TABLES IN DATABASE GROCERYDBTPROJECT;
@@ -645,7 +685,9 @@ BEGIN
                    OBJECT_CONSTRUCT('scheduling_state', "scheduling_state"), OBJECT_CONSTRUCT('scheduling_state', 'ACTIVE'), 'CRIT',
                    "database_name" || '.' || "schema_name" || '.' || "name" || ' scheduling state is ' || "scheduling_state"::STRING
             FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
-            WHERE "schema_name" NOT LIKE 'GROCERY_DEV%' AND "scheduling_state"::STRING NOT ILIKE '%ACTIVE%';
+            -- an empty value means the role cannot see the state (no MONITOR grant), not a suspended table (fixed 2026-11-29)
+            WHERE "schema_name" NOT LIKE 'GROCERY_DEV%' AND NULLIF(TRIM("scheduling_state"::STRING), '') IS NOT NULL
+              AND "scheduling_state"::STRING NOT ILIKE '%ACTIVE%';
         EXCEPTION WHEN OTHER THEN
             INSERT INTO GROCERYDBTPROJECT.GROCERY_OPS.sensor_results VALUES ('dt_refresh_failed', 'sensor_error', CURRENT_DATE()::VARCHAR, CURRENT_TIMESTAMP(), NULL, NULL, NULL, 'WARN', 'SHOW DYNAMIC TABLES failed: ' || :SQLERRM);
         END;
@@ -716,6 +758,11 @@ BEGIN
     UPDATE GROCERYDBTPROJECT.GROCERY_OPS.OPS_EVENT
        SET STATUS = 'resolved', RESOLVED_AT = CURRENT_TIMESTAMP(), MESSAGE = MESSAGE || ' | expired (period older than 14 days)'
      WHERE STATUS IN ('open', 'acked') AND PERIOD_TS < DATEADD(day, -14, CURRENT_TIMESTAMP());
+    -- alert-raised events are point-in-time notices (a task failed at 07:00); the sensors carry the persistent
+    -- state, so an alert event closes after 72 h instead of staying open for weeks (added 2026-11-29)
+    UPDATE GROCERYDBTPROJECT.GROCERY_OPS.OPS_EVENT
+       SET STATUS = 'resolved', RESOLVED_AT = CURRENT_TIMESTAMP(), MESSAGE = MESSAGE || ' | alert notice older than 72 h'
+     WHERE STATUS = 'open' AND SOURCE = 'alert' AND PERIOD_TS < DATEADD(hour, -72, CURRENT_TIMESTAMP());
 
     n_open := (SELECT COUNT(*) FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_EVENT e JOIN GROCERYDBTPROJECT.GROCERY_OPS.OPS_CHECK c ON c.CHECK_NAME = e.CHECK_NAME
                WHERE e.STATUS = 'open' AND (c.DOMAIN = :DOMAIN OR :DOMAIN = 'all'));
