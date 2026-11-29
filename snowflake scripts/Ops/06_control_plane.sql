@@ -197,14 +197,16 @@ FROM SPECIFICATION $$
   "orchestration": { "budget": { "seconds": 90, "tokens": 60000 } },
   "instructions": {
     "response": "You are the control plane for the grocery price product's operations layer. Owner: one data engineer. Budget: 20 Snowflake credits per month (COMPUTE 8, agent+ML 10, ops 2). Design rule: deterministic SQL sensors decide whether something is wrong and how severe; agents explain; humans act. Use ops_analyst for anything about components, runs, findings, checks, model policy, daily metrics or SLOs. Prefer short tables; always include EVENT_ID for findings and RUN_ID for runs so they can be acted on. Severity words: CRIT = SLO breached or data loss possible, WARN = budget burning, INFO. Boolean check metrics store 1 = condition true (bad). When asked 'did everything run', list every enabled component with an expected interval and whether it is silent. For 'why' questions, use get_runbook and the agent RESPONSE text from the latest run. Writes: call set_model_policy, set_check or acknowledge_finding ONLY when the user explicitly asks for that change in this conversation, restate exactly what you are about to change, require a reason, and report the audit result. Never suggest running CREATE OR REPLACE, resizing warehouses, changing monitors or re-running AWS jobs; those are human-only actions and the runbook names them.",
-    "orchestration": "For questions about state or history use ops_analyst first. Use get_metric_history for a trend of one metric, get_recent_runs for ingestion job runs, get_runbook for known failure modes. Use a write tool only after the user has clearly asked for the change and given a reason.",
+    "orchestration": "For questions about state or history use ops_analyst first. Use get_lessons for what the agents have learned, get_proposals for pending agent proposals, get_similar_episodes to see how a similar finding ended before; record_verdict and decide_proposal are writes and need an explicit human request. Use get_metric_history for a trend of one metric, get_recent_runs for ingestion job runs, get_runbook for known failure modes. Use a write tool only after the user has clearly asked for the change and given a reason.",
     "sample_questions": [
       { "question": "Did every agent and task run when it should have this week?" },
       { "question": "What findings are open right now, by severity?" },
       { "question": "How many credits has November used, and what is each monitor group projecting?" },
       { "question": "Which model does each agent use and how many tokens did they spend this month?" },
       { "question": "What did the supervisor say in its last run?" },
-      { "question": "Switch the cost agent to claude-haiku-5-5 because its findings are arithmetic." }
+      { "question": "Switch the cost agent to claude-haiku-5-5 because its findings are arithmetic." },
+      { "question": "What have the agents learned so far, and which proposals are waiting for me?" },
+      { "question": "Mark finding <event_id> as a false alarm: the dynamic table was fine, the sensor lacked a privilege." }
     ]
   },
   "tools": [
@@ -239,7 +241,25 @@ FROM SPECIFICATION $$
           "required": ["CHECK_NAME", "REASON"] } } },
     { "tool_spec": { "type": "generic", "name": "acknowledge_finding",
         "description": "HUMAN-REQUESTED WRITE. Acknowledge one open finding by EVENT_ID with an optional note.",
-        "input_schema": { "type": "object", "properties": { "EVENT_ID": { "type": "string" }, "NOTE": { "type": "string" } }, "required": ["EVENT_ID"] } } }
+        "input_schema": { "type": "object", "properties": { "EVENT_ID": { "type": "string" }, "NOTE": { "type": "string" } }, "required": ["EVENT_ID"] } } },
+    { "tool_spec": { "type": "generic", "name": "get_lessons",
+        "description": "What the agents have learned: active one-line rules with confirmation counts (OPS_AGENT_MEMORY kind lesson).",
+        "input_schema": { "type": "object", "properties": {} } } },
+    { "tool_spec": { "type": "generic", "name": "get_proposals",
+        "description": "Agent proposals (check thresholds, suppressions, runbook drafts) and their status; STATUS defaults to proposed (open).",
+        "input_schema": { "type": "object", "properties": { "STATUS": { "type": "string", "description": "proposed | applied | rejected" } } } } },
+    { "tool_spec": { "type": "generic", "name": "get_similar_episodes",
+        "description": "The past agent runs and verdicts most similar to TEXT, with how they turned out.",
+        "input_schema": { "type": "object", "properties": { "TEXT": { "type": "string" }, "N": { "type": "number" } }, "required": ["TEXT"] } } },
+    { "tool_spec": { "type": "generic", "name": "record_verdict",
+        "description": "HUMAN-REQUESTED WRITE. Record how a finding (EVENT_ID) or a memory row (MEMORY_ID) turned out: confirmed | false_alarm | transient | fixed | ignored | noise_candidate | retired. false_alarm/fixed/transient also close the finding. Audited; the agents retrieve it on later runs.",
+        "input_schema": { "type": "object", "properties": { "TARGET_ID": { "type": "string" }, "VERDICT": { "type": "string" }, "NOTE": { "type": "string" } }, "required": ["TARGET_ID", "VERDICT"] } } },
+    { "tool_spec": { "type": "generic", "name": "add_lesson",
+        "description": "HUMAN-REQUESTED WRITE. Record a one-line rule the owner wants every agent to apply from now on (OPS_AGENT_MEMORY kind lesson). Audited.",
+        "input_schema": { "type": "object", "properties": { "TEXT": { "type": "string" }, "NOTE": { "type": "string" } }, "required": ["TEXT"] } } },
+    { "tool_spec": { "type": "generic", "name": "decide_proposal",
+        "description": "HUMAN-REQUESTED WRITE. Approve or reject one agent proposal by PROPOSAL_ID. Approving applies it through the audited set_check path or inserts the runbook row.",
+        "input_schema": { "type": "object", "properties": { "PROPOSAL_ID": { "type": "string" }, "DECISION": { "type": "string", "description": "approved | rejected" }, "NOTE": { "type": "string" } }, "required": ["PROPOSAL_ID", "DECISION"] } } }
   ],
   "tool_resources": {
     "ops_analyst":         { "semantic_view": "GROCERYDBTPROJECT.GROCERY_OPS.SV_OPS", "execution_environment": { "type": "warehouse", "warehouse": "GROCERY_OPS_WH", "query_timeout": 60 } },
@@ -249,7 +269,13 @@ FROM SPECIFICATION $$
     "get_cost_hotspots":   { "type": "procedure", "identifier": "GROCERYDBTPROJECT.GROCERY_OPS.TOOL_GET_COST_HOTSPOTS",  "execution_environment": { "type": "warehouse", "warehouse": "GROCERY_OPS_WH", "query_timeout": 90 } },
     "set_model_policy":    { "type": "procedure", "identifier": "GROCERYDBTPROJECT.GROCERY_OPS.SP_SET_MODEL_POLICY",     "execution_environment": { "type": "warehouse", "warehouse": "GROCERY_OPS_WH", "query_timeout": 30 } },
     "set_check":           { "type": "procedure", "identifier": "GROCERYDBTPROJECT.GROCERY_OPS.SP_SET_CHECK",            "execution_environment": { "type": "warehouse", "warehouse": "GROCERY_OPS_WH", "query_timeout": 30 } },
-    "acknowledge_finding": { "type": "procedure", "identifier": "GROCERYDBTPROJECT.GROCERY_OPS.SP_ACK_EVENT",            "execution_environment": { "type": "warehouse", "warehouse": "GROCERY_OPS_WH", "query_timeout": 30 } }
+    "acknowledge_finding": { "type": "procedure", "identifier": "GROCERYDBTPROJECT.GROCERY_OPS.SP_ACK_EVENT",            "execution_environment": { "type": "warehouse", "warehouse": "GROCERY_OPS_WH", "query_timeout": 30 } },
+    "get_lessons":         { "type": "procedure", "identifier": "GROCERYDBTPROJECT.GROCERY_OPS.TOOL_GET_LESSONS",          "execution_environment": { "type": "warehouse", "warehouse": "GROCERY_OPS_WH", "query_timeout": 30 } },
+    "get_proposals":       { "type": "procedure", "identifier": "GROCERYDBTPROJECT.GROCERY_OPS.TOOL_GET_PROPOSALS",        "execution_environment": { "type": "warehouse", "warehouse": "GROCERY_OPS_WH", "query_timeout": 30 } },
+    "get_similar_episodes":{ "type": "procedure", "identifier": "GROCERYDBTPROJECT.GROCERY_OPS.TOOL_GET_SIMILAR_EPISODES", "execution_environment": { "type": "warehouse", "warehouse": "GROCERY_OPS_WH", "query_timeout": 30 } },
+    "record_verdict":      { "type": "procedure", "identifier": "GROCERYDBTPROJECT.GROCERY_OPS.SP_OPS_VERDICT",            "execution_environment": { "type": "warehouse", "warehouse": "GROCERY_OPS_WH", "query_timeout": 30 } },
+    "add_lesson":          { "type": "procedure", "identifier": "GROCERYDBTPROJECT.GROCERY_OPS.SP_OPS_ADD_LESSON",         "execution_environment": { "type": "warehouse", "warehouse": "GROCERY_OPS_WH", "query_timeout": 30 } },
+    "decide_proposal":     { "type": "procedure", "identifier": "GROCERYDBTPROJECT.GROCERY_OPS.SP_APPLY_PROPOSAL",         "execution_environment": { "type": "warehouse", "warehouse": "GROCERY_OPS_WH", "query_timeout": 30 } }
   }
 }
 $$;

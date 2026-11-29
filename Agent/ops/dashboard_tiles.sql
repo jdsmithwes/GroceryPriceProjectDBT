@@ -82,3 +82,25 @@ ORDER BY STARTED_AT DESC LIMIT 1;
 -- CALL GROCERYDBTPROJECT.GROCERY_OPS.SP_SET_CHECK('walmart_rows', 'seasonal catalog shrink', NULL, 40, 60, 168);
 -- CALL GROCERYDBTPROJECT.GROCERY_OPS.SP_ACK_EVENT('<EVENT_ID>', 'known; fixed by re-creating the schedules');
 -- Or ask GROCERY_OPS_AGENT in Snowflake Intelligence: "switch the cost agent to haiku because ..."
+
+-- Tile 9 · What the agents learned (table) --------------------------------------
+-- Active lessons (OPS_AGENT_MEMORY kind = lesson), most confirmed first. Retire one with
+-- CALL GROCERY_OPS.SP_OPS_VERDICT('<memory_id>', 'retired', 'why').
+SELECT LESSON, CONFIRMATIONS, SINCE, CREATED_BY
+FROM GROCERYDBTPROJECT.GROCERY_OPS.V_AGENT_LESSONS;
+
+-- Tile 10 · Proposals waiting for a decision (table) -----------------------------
+-- Approve: CALL GROCERY_OPS.SP_APPLY_PROPOSAL('<proposal_id>', 'approved', 'why');
+-- Reject:  CALL GROCERY_OPS.SP_APPLY_PROPOSAL('<proposal_id>', 'rejected', 'why');
+SELECT PROPOSAL_ID, KIND, TARGET, RATIONALE, CREATED_BY, CREATED_AT::DATE AS PROPOSED_ON
+FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_PROPOSAL
+WHERE STATUS = 'proposed'
+ORDER BY CREATED_AT DESC;
+
+-- Tile 11 · Findings that keep coming back (table) -------------------------------
+-- Candidates for a verdict or a sensor fix: seen 3+ times in 90 days, never acknowledged.
+-- Verdict: CALL GROCERY_OPS.SP_OPS_VERDICT('<event_id>', 'false_alarm' | 'confirmed' | 'fixed' | 'ignored', 'note');
+SELECT CHECK_NAME, SUBJECT, TIMES_SEEN_90D, AUTO_RESOLVED, ACKED, OPEN_NOW, VERDICTS, LAST_SEEN::DATE AS LAST_SEEN
+FROM GROCERYDBTPROJECT.GROCERY_OPS.V_FINDING_HISTORY
+WHERE TIMES_SEEN_90D >= 3
+ORDER BY TIMES_SEEN_90D DESC;

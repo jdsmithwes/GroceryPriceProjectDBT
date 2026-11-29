@@ -145,6 +145,14 @@ a 2-credit monitor. Its rule: **sensors decide, agents explain, humans act.**
   the six agents mirrored as objects on the Snowsight Agents page
   (`SP_SYNC_AGENT_OBJECTS`). The Streamlit Operations tab was retired; the
   weekly digest email remains the push channel. Runbook: `Agent/ops/README.md`.
+- **Memory (added 2026-11-29, `08_ops_memory.sql`)**: every agent run is an
+  episode in `OPS_AGENT_MEMORY` with an embedding; before reasoning, an agent
+  receives what changed since its last run, the active one-line lessons, each
+  open finding's 90-day history (times seen, self-resolutions, verdicts) and
+  the five most similar past episodes. Owners record verdicts
+  (`SP_OPS_VERDICT`), agents file lessons and proposals in a trailing json
+  block, and only `SP_APPLY_PROPOSAL` (a human call) changes a check or the
+  runbook. Quiet domains are skipped without spending tokens.
 - **Independence**: the AWS Lambda watcher (`Orchestration/ops-watcher/`,
   deployed 2026-11-15) reads one heartbeat view as a key-pair service user and
   emails through SNS if the supervisor is silent for 26 h or Snowflake is

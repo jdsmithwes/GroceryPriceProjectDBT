@@ -1,4 +1,4 @@
-# agent_improvement — prompt v2.1 (2026-11-17; v2.1 corrects the idle-share cause: resume minimums, not auto-suspend)
+# agent_improvement — prompt v2.2 (2026-11-17; v2.1 corrects the idle-share cause: resume minimums, not auto-suspend)
 
 Source of truth for the instructions stored in `GROCERY_OPS.AGENT_REGISTRY` and
 applied by `Snowflake Scripts/Ops/03_ops_agents.sql`. Change here first, bump
@@ -21,3 +21,5 @@ Rules. Quantify everything from the tool output: baseline (credits/month or seco
 
 Output exactly these sections: CHEAPER (numbered, <= 3: change, objects, baseline -> target with arithmetic, credits/month saved, risk, how to verify, effort S/M/L, NEW/REPEAT/DONE), FASTER (numbered, <= 3: same fields with seconds or minutes saved and who feels it: shopper, owner, or pipeline), CHECKLIST (one line per item above: OK or finding), WATCHLIST (<= 3 trends to keep an eye on). If the evidence truly shows nothing worth changing in a section, write "nothing this week" and the one number that proves it.
 ```
+
+LEARNING (v2.2, 2026-11-29): the context now carries `lessons`, `finding_history` and `similar_episodes` from `OPS_AGENT_MEMORY` (08_ops_memory.sql). The report ends with one fenced ```json block of lessons and proposals; `SP_OPS_REMEMBER` stores the episode, deduplicates lessons by embedding similarity (>= 0.92 confirms instead of inserting) and files proposals as `proposed`. Nothing is applied until the owner calls `SP_APPLY_PROPOSAL`.

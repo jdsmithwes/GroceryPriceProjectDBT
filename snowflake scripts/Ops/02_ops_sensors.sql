@@ -763,6 +763,14 @@ BEGIN
     UPDATE GROCERYDBTPROJECT.GROCERY_OPS.OPS_EVENT
        SET STATUS = 'resolved', RESOLVED_AT = CURRENT_TIMESTAMP(), MESSAGE = MESSAGE || ' | alert notice older than 72 h'
      WHERE STATUS = 'open' AND SOURCE = 'alert' AND PERIOD_TS < DATEADD(hour, -72, CURRENT_TIMESTAMP());
+    -- learning (08_ops_memory.sql): facts the sensors can establish alone become verdicts and proposals
+    IF (:DOMAIN = 'all') THEN
+        BEGIN
+            CALL GROCERYDBTPROJECT.GROCERY_OPS.SP_OPS_AUTO_VERDICTS();
+        EXCEPTION WHEN OTHER THEN
+            LET memory_err VARCHAR := :SQLERRM;   -- memory is optional; the sensors never fail because of it
+        END;
+    END IF;
 
     n_open := (SELECT COUNT(*) FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_EVENT e JOIN GROCERYDBTPROJECT.GROCERY_OPS.OPS_CHECK c ON c.CHECK_NAME = e.CHECK_NAME
                WHERE e.STATUS = 'open' AND (c.DOMAIN = :DOMAIN OR :DOMAIN = 'all'));

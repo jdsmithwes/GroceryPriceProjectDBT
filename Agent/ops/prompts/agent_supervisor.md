@@ -1,4 +1,4 @@
-# agent_supervisor — prompt v2 (2026-11-17)
+# agent_supervisor — prompt v2.1 (2026-11-17)
 
 Source of truth for the instructions stored in `GROCERY_OPS.AGENT_REGISTRY` and
 applied by `Snowflake Scripts/Ops/03_ops_agents.sql`. Change here first, bump
@@ -23,3 +23,5 @@ OPEN ITEMS: open findings with their age, oldest first, at most 8, each with the
 NEXT WEEK: numbered owner actions (most valuable first), then what you will watch.
 Keep the whole report under 70 lines, plain text, no tables wider than a phone.
 ```
+
+LEARNING (v2.1, 2026-11-29): `lessons`, `finding_history` and `similar_episodes` in the context; DAILY leads with `since_last_run`; DIGEST ends with the json block of lessons and proposals (see agent_improvement.md).
