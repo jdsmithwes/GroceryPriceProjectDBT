@@ -13,6 +13,35 @@ Tested: healthy invoke `{"ok": true}`; with `MAX_SILENCE_HOURS=0` the CRIT email
 arrived at Proton; env restored to 26. Deployer IAM: `iam-deployer-policy.json`
 (can be detached now; the runtime roles are separate).
 
+## Plain-language emails (handler v1.1, 2026-11-29)
+
+Every email the AWS side sends now has the same shape, written for the owner on a
+phone: WHAT HAPPENED, DO YOU NEED TO DO ANYTHING? (a yes/no with a deadline),
+WHAT TO DO (numbered steps with the exact SQL or console path), IF YOU DO
+NOTHING, SHOPPERS (impact on the two apps), DETAILS FOR DEBUGGING. SNS email is
+plain text with a 100-character subject, so subjects read
+`[Grocery ops] Action needed today: …` / `[Grocery ops] Resolved: …`.
+
+The handler also formats CloudWatch alarm events (direct alarm action or an SNS
+record), so the raw-JSON alarm email can be replaced by pointing the alarm at the
+Lambda; that needs `lambda:AddPermission` for `lambda.alarms.cloudwatch.amazonaws.com`,
+which the deployer policy does not grant yet. Until then the alarm's
+`AlarmDescription` carries the plain-language text.
+
+Test events: `{"dry_run": true}` returns the rendered messages without sending;
+`{"test": "silent" | "unreachable" | "alarm"}` sends one email marked SAMPLE.
+
+Redeploy after a handler change (zip = handler.py + PyJWT + cryptography wheels
+for cp312 / manylinux2014_x86_64):
+
+```
+pip install --target build/pkg --platform manylinux2014_x86_64 --implementation cp --python-version 3.12 --only-binary=:all: PyJWT cryptography
+cp handler.py build/pkg/ && (cd build/pkg && zip -qr ../grocery-ops-watcher.zip . -x 'bin/*')
+aws s3 cp build/grocery-ops-watcher.zip s3://grocerydbtprojectrawdata/ops-watcher/grocery-ops-watcher-1.1.zip
+aws lambda update-function-code --function-name grocery-ops-watcher --s3-bucket grocerydbtprojectrawdata --s3-key ops-watcher/grocery-ops-watcher-1.1.zip
+aws lambda invoke --function-name grocery-ops-watcher --payload '{"dry_run": true}' --cli-binary-format raw-in-base64-out out.json
+```
+
 **Scheduler finding (2026-11-15)**: `AWS/Scheduler` metrics carry only a
 `ScheduleGroup` dimension, never `ScheduleName`, so the alarm watches the whole
 `default` group. The metrics also show the Oct 15 – Nov 13 outage was *not*
