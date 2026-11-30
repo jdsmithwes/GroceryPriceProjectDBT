@@ -97,3 +97,19 @@ ALARM (missing data is breaching) and settles to OK at its first evaluation
 with data; OK transitions send nothing. Create
 with `aws cloudwatch put-metric-alarm --cli-input-json file://cloudwatch-friday-alarm.json`
 after the SNS topic exists (needs `cloudwatch:PutMetricAlarm`).
+
+## Alarm wired to the Lambda (2026-11-30)
+
+`grocery-ingest-friday-never-started` now invokes `grocery-ops-watcher` directly
+instead of publishing raw alarm JSON to SNS, so its email uses the plain-language
+template (what happened, whether to act, steps, what happens if ignored). The
+Lambda publishes to `grocery-ops-alerts` itself.
+
+- Resource policy on the function: statement `cloudwatch-alarm-friday-never-started`,
+  principal `lambda.alarms.cloudwatch.amazonaws.com`, limited to this alarm's ARN and account.
+- `cloudwatch-friday-alarm.json` `AlarmActions` = the function ARN.
+- Deployer policy gained `lambda:AddPermission`, `lambda:RemovePermission`,
+  `lambda:GetPolicy` and `cloudwatch:SetAlarmState`.
+- Tested with `SetAlarmState` ALARM then OK: alarm history shows "Successfully executed
+  Lambda action". If the Lambda ever fails, the alarm still shows ALARM in the console
+  but no email arrives; the daily heartbeat watcher is the backstop.
