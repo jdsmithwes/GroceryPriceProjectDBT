@@ -25,7 +25,7 @@ AREA_RULES = [  # first match wins; keyword -> area
     ("improvement", "improvement"), ("cost", "cost"), ("budget", "cost"),
     ("ops", "ops"), ("sensor", "ops"), ("alert", "ops"), ("control plane", "ops"), ("watcher", "ops"), ("supervisor", "ops"),
     ("ingest", "ingestion"), ("schedule", "ingestion"), ("pipe", "ingestion"),
-    ("dbt", "quality"), ("model", "quality"), ("test", "quality"), ("freshness", "quality"),
+    ("dbt", "quality"), ("model", "quality"), ("test", "quality"), ("freshness", "quality"), ("master data", "quality"), ("brand", "quality"),
     ("doc", "docs"), ("readme", "docs"), ("hygiene", "docs"),
 ]
 

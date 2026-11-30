@@ -116,9 +116,25 @@ Change control: a master or reference data change is a seed edit in a PR from
 the audit log. After merge: `dbtg seed --select <seed>` then the dependent
 dynamic tables refresh on their own cycle.
 
+First curation pass (2026-11-30): every auto brand with 7 or more listings
+was reviewed and promoted (558 curated brands), placeholder labels (Fresh
+Produce, Fresh Berries, Bakery, ONLINE) were suppressed, and the six unmapped
+category labels were mapped or excluded. Left in the queue on purpose:
+
+- **Parent brand vs sub-brand** conflicts (Coca-Cola vs Diet Coke, Dannon vs
+  Light & Fit, Hormel vs Natural Choice, Nabisco vs Honey Maid): Kroger lists
+  the parent, Walmart the sub-brand. Both are real brands; resolving them needs
+  a parent-brand column, not an alias.
+- **Category conflicts on shared products** (about 125): Walmart's broad
+  "Pantry" subcategories mix items that Kroger splits (Pantry staples holds
+  pasta sauce and steak sauce). A crosswalk edit would fix some and break
+  others; the fix is a product-type-based category.
+
 ## Phase 2 candidates
 
-Fuzzy matching of products without a GTIN (name, brand, size); slowly-changing
-history for products and stores; ops sensors on the review queues and
-agent-proposed aliases via `OPS_PROPOSAL`; `contract: enforced` on the master
-models; Walmart store-level identity if store pricing is ever collected.
+Parent-brand hierarchy on `dim_brand`; product-type-based common category for
+Walmart; fuzzy matching of products without a GTIN (name, brand, size);
+slowly-changing history for products and stores; ops sensors on the review
+queues and agent-proposed aliases via `OPS_PROPOSAL`; `contract: enforced` on
+the master models; Walmart store-level identity if store pricing is ever
+collected.

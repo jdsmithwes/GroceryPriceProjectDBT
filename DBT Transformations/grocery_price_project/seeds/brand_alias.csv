@@ -8,3 +8,14 @@ BIGELOWTEA,BIGELOW,Walmart 'Bigelow Tea' = Bigelow
 STARBUCKSATHOME,STARBUCKS,Walmart 'Starbucks at Home' = Starbucks grocery line
 LOUISIANABRAND,LOUISIANA,Kroger 'Louisiana Brand' = Walmart 'Louisiana' (same GTINs)
 SEATTLESBESTCOFFEE,SEATTLESBEST,Walmart 'Seattle's Best Coffee' = Seattle's Best
+KODIAKCAKES,KODIAK,Kodiak Cakes rebranded to Kodiak
+ONLINE,,"Walmart placeholder label, not a brand (no brand)"
+FRESHPRODUCE,,"Walmart produce placeholder, not a brand (no brand)"
+FRESHSTONEFRUIT,,Kroger produce placeholder (no brand)
+FRESHPOTATOES,,Kroger produce placeholder (no brand)
+FRESHBERRIES,,Kroger produce placeholder (no brand)
+FRESHCITRUS,,Kroger produce placeholder (no brand)
+FRESHAPPLES,,Kroger produce placeholder (no brand)
+BAKERY,,"Kroger in-store bakery placeholder, not a brand (no brand)"
+KOHLS,,Walmart data error on a Dannon item (Kohl's is a retailer) (no brand)
+JENNIEOTURKEYSTORE,JENNIEO,Walmart 'Jennie-O Turkey Store' = Jennie-O

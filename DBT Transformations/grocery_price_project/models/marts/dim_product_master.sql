@@ -1,10 +1,14 @@
 {{ config(
     materialized='dynamic_table',
-    target_lag='downstream',
+    target_lag='24 hours',
     snowflake_warehouse='COMPUTE_WH',
     refresh_mode='FULL'
 ) }}
 
+-- target_lag is a real clock, not 'downstream': only views and the semantic
+-- view read this table, and a downstream-lag dynamic table with no
+-- dynamic-table consumer never refreshes.
+--
 -- Product master (Agent/MASTER_DATA.md): one row per physical item across
 -- retailers, keyed by MASTER_PRODUCT_ID ('gtin:' + GTIN_14 when the listing
 -- has a verified GTIN, else the listing's own PRODUCT_KEY). dim_product stays
