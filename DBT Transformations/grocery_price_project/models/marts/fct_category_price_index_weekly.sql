@@ -1,5 +1,3 @@
-{% set food = var('food_common_categories') %}
-
 {{ config(
     materialized='dynamic_table',
     target_lag='24 hours',
@@ -86,9 +84,17 @@ weekly_links as (
 
 base_weeks as (
 
-    select RETAILER, COMMON_CATEGORY, min(PRICE_WEEK) as BASE_WEEK, count(distinct PRODUCT_KEY) as BASE_PRODUCTS
-    from series
-    group by RETAILER, COMMON_CATEGORY
+    -- IS_FOOD_CATEGORY from the common_category reference seed (master data)
+    select
+        s.RETAILER,
+        s.COMMON_CATEGORY,
+        min(s.PRICE_WEEK) as BASE_WEEK,
+        count(distinct s.PRODUCT_KEY) as BASE_PRODUCTS,
+        coalesce(max(r.IS_FOOD), false) as IS_FOOD_CATEGORY
+    from series s
+    left join {{ ref('common_category') }} r
+        on r.COMMON_CATEGORY = s.COMMON_CATEGORY
+    group by s.RETAILER, s.COMMON_CATEGORY
 
 )
 
@@ -103,7 +109,7 @@ select
     b.BASE_PRODUCTS as PRODUCTS_IN_LINK,
     null::number as PRODUCTS_PRICE_CHANGED,
     b.BASE_WEEK,
-    b.COMMON_CATEGORY in ({%- for cat in food %}'{{ cat }}'{{ ',' if not loop.last }}{% endfor -%}) as IS_FOOD_CATEGORY
+    b.IS_FOOD_CATEGORY
 
 from base_weeks b
 
@@ -124,7 +130,7 @@ select
     l.PRODUCTS_IN_LINK,
     l.PRODUCTS_PRICE_CHANGED,
     b.BASE_WEEK,
-    b.COMMON_CATEGORY in ({%- for cat in food %}'{{ cat }}'{{ ',' if not loop.last }}{% endfor -%}) as IS_FOOD_CATEGORY
+    b.IS_FOOD_CATEGORY
 
 from weekly_links l
 join base_weeks b

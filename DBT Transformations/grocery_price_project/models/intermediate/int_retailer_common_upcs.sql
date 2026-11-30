@@ -14,17 +14,26 @@
 -- Snowflake won't let a dynamic table read a view built on other dynamic
 -- tables (error 002727). Reads by the UPC scripts are unaffected.
 
--- One row per UPC carried by both Kroger and Walmart. Kroger's PRODUCT_ID is
--- the UPC without its check digit, zero-padded to 13 digits, so it matches the
--- first 11 digits of Walmart's 12-digit UPC-A. LOOKUP_PRIORITY orders products
--- for external detail lookups: priced at both retailers first, then a
+-- One row per GTIN carried by both Kroger and Walmart (ontology: Shared
+-- Product). Since 2026-11-30 the match is on GTIN_14 from
+-- int_retailer_product_identity, where both retailers' codes are verified
+-- against their check digit, instead of the earlier string-prefix trick.
+-- UPC_A is the 12-digit UPC-A form of the same GTIN. LOOKUP_PRIORITY orders
+-- products for external detail lookups: priced at both retailers first, then a
 -- round-robin across Walmart common categories so picks aren't one category.
 
-with walmart_latest as (
+with identity as (
+
+    select *
+    from {{ ref('int_retailer_product_identity') }}
+    where GTIN_14 is not null
+
+),
+
+walmart_latest as (
 
     select
         ITEM_ID,
-        UPC,
         NAME,
         BRAND_NAME
 
@@ -47,19 +56,24 @@ walmart_priced as (
 walmart as (
 
     select
-        w.UPC as UPC_A,
+        i.GTIN_14,
+        right(i.GTIN_14, 12) as UPC_A,
         w.ITEM_ID as WALMART_ITEM_ID,
         w.NAME as WALMART_NAME,
         w.BRAND_NAME as WALMART_BRAND,
-        wp.ITEM_ID is not null as HAS_WALMART_PRICE
+        wp.ITEM_ID is not null as HAS_WALMART_PRICE,
+        i.GTIN_SOURCE as WALMART_GTIN_SOURCE
 
-    from walmart_latest w
+    from identity i
+    join walmart_latest w
+        on w.ITEM_ID = i.PRODUCT_ID
     left join walmart_priced wp
         on wp.ITEM_ID = w.ITEM_ID
-    where regexp_like(w.UPC, '^[0-9]{12}$')
+    where i.RETAILER = 'walmart'
+    -- several Walmart items can share a GTIN: prefer a priced, still-listed one
     qualify row_number() over (
-        partition by w.UPC
-        order by (wp.ITEM_ID is not null) desc, w.ITEM_ID
+        partition by i.GTIN_14
+        order by (wp.ITEM_ID is not null) desc, (i.GTIN_SOURCE = 'walmart_upc') desc, w.ITEM_ID
     ) = 1
 
 ),
@@ -69,6 +83,21 @@ kroger_priced as (
     select distinct PRODUCT_ID
     from {{ ref('int_kroger_price_history') }}
     where IS_CURRENT
+
+),
+
+kroger as (
+
+    select
+        i.GTIN_14,
+        k.PRODUCT_ID,
+        k.BRAND,
+        k.DESCRIPTION
+
+    from identity i
+    join {{ ref('int_kroger_product_catalog_current') }} k
+        on k.PRODUCT_ID = i.PRODUCT_ID
+    where i.RETAILER = 'kroger'
 
 ),
 
@@ -88,8 +117,9 @@ categories as (
 matched as (
 
     select
+        w.GTIN_14,
         w.UPC_A,
-        '0' || w.UPC_A as EAN_13,
+        right(w.GTIN_14, 13) as EAN_13,
         k.PRODUCT_ID as KROGER_PRODUCT_ID,
         w.WALMART_ITEM_ID,
         k.BRAND as KROGER_BRAND,
@@ -101,22 +131,11 @@ matched as (
         coalesce(arrays_overlap(kc.COMMON_CATEGORIES, wc.COMMON_CATEGORIES), false) as IS_SAME_COMMON_CATEGORY,
         kp.PRODUCT_ID is not null as HAS_KROGER_PRICE,
         w.HAS_WALMART_PRICE,
-        mod(
-            10 - mod(
-                3 * (
-                    substr(w.UPC_A, 1, 1)::int + substr(w.UPC_A, 3, 1)::int + substr(w.UPC_A, 5, 1)::int
-                    + substr(w.UPC_A, 7, 1)::int + substr(w.UPC_A, 9, 1)::int + substr(w.UPC_A, 11, 1)::int
-                )
-                + substr(w.UPC_A, 2, 1)::int + substr(w.UPC_A, 4, 1)::int + substr(w.UPC_A, 6, 1)::int
-                + substr(w.UPC_A, 8, 1)::int + substr(w.UPC_A, 10, 1)::int,
-                10
-            ),
-            10
-        ) = substr(w.UPC_A, 12, 1)::int as IS_CHECK_DIGIT_VALID
+        w.WALMART_GTIN_SOURCE = 'walmart_upc_delisted' as IS_WALMART_DELISTED
 
     from walmart w
-    join {{ ref('int_kroger_product_catalog_current') }} k
-        on k.PRODUCT_ID = lpad(left(w.UPC_A, 11), 13, '0')
+    join kroger k
+        on k.GTIN_14 = w.GTIN_14
     left join kroger_priced kp
         on kp.PRODUCT_ID = k.PRODUCT_ID
     left join categories kc
@@ -134,7 +153,7 @@ ranked as (
         *,
         row_number() over (
             partition by coalesce(WALMART_COMMON_CATEGORY, 'unmapped')
-            order by (HAS_KROGER_PRICE and HAS_WALMART_PRICE) desc, IS_SAME_COMMON_CATEGORY desc, UPC_A
+            order by (HAS_KROGER_PRICE and HAS_WALMART_PRICE) desc, IS_SAME_COMMON_CATEGORY desc, GTIN_14
         ) as CATEGORY_RANK
 
     from matched
@@ -146,10 +165,10 @@ select
     row_number() over (
         order by
             (HAS_KROGER_PRICE and HAS_WALMART_PRICE) desc,
-            IS_CHECK_DIGIT_VALID desc,
+            IS_WALMART_DELISTED,
             CATEGORY_RANK,
             IS_SAME_COMMON_CATEGORY desc,
-            UPC_A
+            GTIN_14
     ) as LOOKUP_PRIORITY
 
 from ranked

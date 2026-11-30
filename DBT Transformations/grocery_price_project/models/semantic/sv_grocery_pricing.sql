@@ -15,7 +15,9 @@
     - Kroger prices differ by store; Walmart has one national price
       (STORE_ID = 'walmart_national').
     - Kroger vs Walmart like-for-like only through RETAILER_COMPARISON
-      (identical UPC at both).
+      (identical GTIN at both).
+    - Brands: group by PRODUCTS.BRAND (canonical name from the brand master,
+      one spelling per brand) or join BRANDS; never by the raw catalog text.
     - Unit prices compare only within one UNIT_BASIS; caveat PARSE_CONFIDENCE
       'low'.
     - Price history has a gap (no collection Oct 12 - Nov 8, 2026); a missing
@@ -91,6 +93,10 @@ tables (
         primary key (PRODUCT_KEY)
         with synonyms = ('items', 'groceries', 'catalog')
         comment = 'One row per retailer product (Kroger or Walmart). Name, brand, package size, category, store-brand and food flags.',
+    BRANDS as {{ ref('dim_brand') }}
+        primary key (BRAND_ID)
+        with synonyms = ('brands', 'labels', 'manufacturers')
+        comment = 'Brand master: one row per brand with its canonical name, whether it is a store brand (private label) and which retailer owns it, and how many products carry it.',
     STORES as {{ ref('dim_store') }}
         primary key (STORE_ID)
         with synonyms = ('locations', 'shops')
@@ -106,9 +112,9 @@ tables (
         with synonyms = ('buy recommendation', 'timing', 'should I buy')
         comment = 'Is now a good time to buy: a history rule decides, an ML forecast adds a return-by week. The forecast never overrides the rule.',
     RETAILER_COMPARISON as {{ ref('fct_cross_retailer_price_comparison') }}
-        primary key (UPC_A)
+        primary key (GTIN_14)
         with synonyms = ('kroger vs walmart', 'price comparison')
-        comment = 'Products carried by both retailers (identical UPC): Walmart price vs the cheapest and typical Kroger store. The only valid like-for-like retailer comparison.',
+        comment = 'Products carried by both retailers (identical GTIN/UPC): Walmart price vs the cheapest and typical Kroger store. The only valid like-for-like retailer comparison.',
     AVAILABILITY as {{ ref('fct_product_availability_current') }}
         primary key (PRODUCT_KEY, STORE_ID)
         comment = 'Latest stock level and fulfillment options per product per store, as of DATA_AS_OF. Not a live in-store guarantee.',
@@ -125,6 +131,7 @@ tables (
 )
 
 relationships (
+    PRODUCTS_TO_BRANDS as PRODUCTS (BRAND_ID) references BRANDS,
     STORE_PRICES_TO_PRODUCTS as STORE_PRICES (PRODUCT_KEY) references PRODUCTS,
     STORE_PRICES_TO_STORES as STORE_PRICES (STORE_ID) references STORES,
     PRODUCT_PRICES_TO_PRODUCTS as PRODUCT_PRICES (PRODUCT_KEY) references PRODUCTS,
@@ -140,6 +147,8 @@ facts (
     PRODUCTS.PACKAGE_QUANTITY as PACKAGE_QUANTITY comment = 'Package size in UNIT_BASIS units, multipacks multiplied out.',
     PRODUCTS.CUSTOMER_RATING as CUSTOMER_RATING comment = 'Walmart average customer rating, 0 to 5.',
     PRODUCTS.NUM_REVIEWS as NUM_REVIEWS comment = 'Walmart review count.',
+
+    BRANDS.BRAND_PRODUCT_COUNT as PRODUCT_COUNT comment = 'Listings carrying the brand across both retailers.',
 
     STORES.LATITUDE as LATITUDE comment = 'Store latitude (Kroger only).',
     STORES.LONGITUDE as LONGITUDE comment = 'Store longitude (Kroger only).',
@@ -216,10 +225,13 @@ dimensions (
     PRODUCTS.RETAILER as RETAILER with synonyms = ('store chain', 'grocer') comment = 'kroger or walmart.',
     PRODUCTS.PRODUCT_ID as PRODUCT_ID comment = 'Kroger productId or Walmart itemId.',
     PRODUCTS.PRODUCT_NAME as PRODUCT_NAME with synonyms = ('item', 'product', 'description') comment = 'Product name as the retailer lists it. Match loosely with ILIKE.',
-    PRODUCTS.BRAND as BRAND comment = 'Brand name.',
+    PRODUCTS.BRAND as BRAND with synonyms = ('brand name', 'make') comment = 'Canonical brand name from the brand master: one spelling per brand across both retailers. Group brand questions by it.',
+    PRODUCTS.BRAND_ID as BRAND_ID comment = 'Brand master key; join to BRANDS.',
+    PRODUCTS.GTIN_14 as GTIN_14 with synonyms = ('gtin', 'barcode number') comment = 'GS1 GTIN-14 of the physical item, verified. Same GTIN at both retailers = the identical item.',
+    PRODUCTS.MASTER_PRODUCT_ID as MASTER_PRODUCT_ID comment = 'Physical-item key shared by the Kroger and Walmart listings of the same GTIN. Count distinct it to count items once regardless of retailer.',
     PRODUCTS.PRODUCT_TYPE as PRODUCT_TYPE with synonyms = ('kind of product', 'type of item', 'what it is') comment = 'What the item is, as a short lowercase phrase: peanut butter, whole turkey, turkey lunch meat, cat food, ice cream. Food products only. Filter on it (ILIKE) to compare like with like: per-ounce rankings, store-brand savings, substitutes.',
     PRODUCTS.SIZE_TEXT as SIZE_TEXT with synonyms = ('size', 'package size') comment = 'Kroger package size text, e.g. 16 oz. Walmart sizes are in the product name.',
-    PRODUCTS.UPC_A as UPC_A with synonyms = ('upc', 'barcode') comment = '12-digit UPC, set only for products carried by both retailers.',
+    PRODUCTS.UPC_A as UPC_A with synonyms = ('upc') comment = '12-digit UPC-A, set only for products carried by both retailers (same as the last 12 digits of GTIN_14).',
     PRODUCTS.PRIMARY_COMMON_CATEGORY as PRIMARY_COMMON_CATEGORY with synonyms = ('category', 'department', 'aisle') comment = 'Retailer-neutral category, e.g. Dairy, Snacks, Beverages.',
     PRODUCTS.TEMPERATURE as TEMPERATURE comment = 'Kroger storage temperature: Ambient, Refrigerated, Frozen.',
     PRODUCTS.IS_SHELF_STABLE as IS_SHELF_STABLE with synonyms = ('pantry', 'non-perishable') comment = 'TRUE if it keeps at room temperature.',
@@ -227,9 +239,17 @@ dimensions (
     PRODUCTS.HAS_EXACT_MATCH as HAS_EXACT_MATCH comment = 'TRUE if the identical UPC is sold by the other retailer.',
     PRODUCTS.UNIT_BASIS as UNIT_BASIS comment = 'oz (weight), fl_oz (volume) or ct (count).',
     PRODUCTS.PARSE_CONFIDENCE as PARSE_CONFIDENCE comment = 'Package size confidence: high, low (caveat unit prices), none.',
-    PRODUCTS.IS_STORE_BRAND as IS_STORE_BRAND with synonyms = ('private label', 'generic', 'house brand') comment = 'TRUE for the retailer own label (Kroger, Simple Truth, Private Selection, Great Value, Marketside, ...).',
+    PRODUCTS.IS_STORE_BRAND as IS_STORE_BRAND with synonyms = ('private label', 'generic', 'house brand') comment = 'TRUE for the retailer own label (Kroger, Simple Truth, Private Selection, Great Value, Marketside, Walmart Private Label, ...).',
     PRODUCTS.STORE_BRAND_TIER as STORE_BRAND_TIER comment = 'Store-brand tier: value, core, premium, organic, ...',
     PRODUCTS.DATA_AS_OF as DATA_AS_OF comment = 'When the catalog details were last collected.',
+
+    BRANDS.BRAND_ID as BRAND_ID comment = 'Brand master key (upper-case letters and digits, e.g. LANDOLAKES).',
+    BRANDS.BRAND_NAME as BRAND_NAME with synonyms = ('brand') comment = 'Canonical brand name.',
+    BRANDS.OWNER_RETAILER as OWNER_RETAILER comment = 'Retailer that owns the label for store brands; null for national brands.',
+    BRANDS.IS_STORE_BRAND as IS_STORE_BRAND comment = 'TRUE for a retailer own label (private label).',
+    BRANDS.STORE_BRAND_TIER as STORE_BRAND_TIER comment = 'Store-brand tier: value, core, premium, natural, organic, bakery, fresh, ...',
+    BRANDS.IS_AT_BOTH_RETAILERS as IS_AT_BOTH_RETAILERS comment = 'TRUE when both Kroger and Walmart sell the brand.',
+    BRANDS.CURATION_STATUS as CURATION_STATUS comment = 'curated (reviewed by the owner) or auto (name is the most common catalog spelling).',
 
     STORES.STORE_ID as STORE_ID comment = 'Kroger locationId, or walmart_national.',
     STORES.RETAILER as RETAILER comment = 'kroger or walmart.',
@@ -275,7 +295,8 @@ dimensions (
     BUY_SIGNALS.IS_STOCK_UP_CANDIDATE as IS_STOCK_UP_CANDIDATE with synonyms = ('stock up', 'buy in bulk') comment = 'Shelf-stable AND a good price now.',
     BUY_SIGNALS.DATA_AS_OF_WEEK as DATA_AS_OF_WEEK comment = 'Week the signal is as of.',
 
-    RETAILER_COMPARISON.UPC_A as UPC_A comment = 'Shared UPC.',
+    RETAILER_COMPARISON.GTIN_14 as GTIN_14 comment = 'Shared GTIN-14 (the identical item at both retailers).',
+    RETAILER_COMPARISON.UPC_A as UPC_A comment = 'Shared UPC (12-digit form of the GTIN).',
     RETAILER_COMPARISON.PRODUCT_NAME as PRODUCT_NAME comment = 'Product name including package size.',
     RETAILER_COMPARISON.BRAND as BRAND comment = 'Brand.',
     RETAILER_COMPARISON.COMMON_CATEGORY as COMMON_CATEGORY comment = 'Retailer-neutral category.',
@@ -314,13 +335,14 @@ metrics (
     STORE_PRICES.LOWEST_PRICE as MIN(STORE_PRICES.CURRENT_PRICE) comment = 'Lowest current price in the selection.',
     STORE_PRICES.MEDIAN_PRICE as MEDIAN(STORE_PRICES.CURRENT_PRICE) comment = 'Typical current price in the selection.',
     STORE_PRICES.PROMO_RATE as AVG(STORE_PRICES.PROMO_FLAG) comment = 'Share of product-store prices currently on sale.',
-    RETAILER_COMPARISON.SHARED_PRODUCTS as COUNT(RETAILER_COMPARISON.UPC_A) comment = 'Products carried by both retailers.',
+    RETAILER_COMPARISON.SHARED_PRODUCTS as COUNT(RETAILER_COMPARISON.GTIN_14) comment = 'Products carried by both retailers.',
+    BRANDS.BRAND_COUNT as COUNT(BRANDS.BRAND_ID) comment = 'Number of brands.',
     RETAILER_COMPARISON.WALMART_CHEAPER_SHARE as AVG(RETAILER_COMPARISON.WALMART_CHEAPER_FLAG) comment = 'Share of shared products where Walmart beats the cheapest Kroger store (filter IS_PRICED_AT_BOTH).',
     WEEKLY_PRICES.AVG_WEEKLY_PRICE as AVG(WEEKLY_PRICES.EFFECTIVE_PRICE) comment = 'Average effective price over the selected weeks.'
 )
 
 comment = 'Grocery prices for Kroger (81 Atlanta-area stores, prices vary by store) and Walmart (national online). Current prices, price history and changes, deal quality, unit prices, store brands, buy timing (rule plus ML forecast), Kroger vs Walmart for identical products, availability, and category price trends. Built by the grocery_price_project dbt project.'
 
-ai_sql_generation 'Current prices: filter STORE_PRICES.IS_CURRENTLY_LISTED = TRUE (BUY_SIGNALS likewise). For rankings across products use PRODUCT_PRICES so a product is not repeated per store. Compare Kroger vs Walmart only through RETAILER_COMPARISON with IS_PRICED_AT_BOTH = TRUE. Compare unit prices only within one UNIT_BASIS and prefer PARSE_CONFIDENCE = high. For food questions filter PRODUCTS.IS_FOOD = TRUE. Match product names with ILIKE. Always return the as-of date or week column. Weeks with no collection are absent, never treat them as unchanged prices. Round dollars to 2 decimals.'
+ai_sql_generation 'Current prices: filter STORE_PRICES.IS_CURRENTLY_LISTED = TRUE (BUY_SIGNALS likewise). For rankings across products use PRODUCT_PRICES so a product is not repeated per store. Compare Kroger vs Walmart only through RETAILER_COMPARISON with IS_PRICED_AT_BOTH = TRUE. Compare unit prices only within one UNIT_BASIS and prefer PARSE_CONFIDENCE = high. For food questions filter PRODUCTS.IS_FOOD = TRUE. Brand questions group by PRODUCTS.BRAND (canonical) or BRANDS.BRAND_NAME; the identical item at both retailers means the same GTIN_14. Match product names with ILIKE. Always return the as-of date or week column. Weeks with no collection are absent, never treat them as unchanged prices. Round dollars to 2 decimals.'
 
 with extension (CA = '{{ tojson({"verified_queries": verified_queries}) | replace("'", "''") }}')

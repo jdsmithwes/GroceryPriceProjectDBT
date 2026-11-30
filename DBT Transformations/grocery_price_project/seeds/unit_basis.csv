@@ -1,0 +1,4 @@
+UNIT_BASIS,DISPLAY_NAME,MEASURE_TYPE,DESCRIPTION
+oz,per oz,weight,"Avoirdupois ounce; lb, g and kg package sizes are converted"
+fl_oz,per fl oz,volume,"US fluid ounce; ml, l, pt, qt and gal package sizes are converted"
+ct,per item,count,"Item count when no weight or volume is given; multipacks multiplied out"

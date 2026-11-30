@@ -11,7 +11,9 @@ from here. Change a definition here first, then propagate.
 | Retailer | A grocery chain whose prices are collected: `kroger` or `walmart`. | `RETAILER` | attribute on every mart |
 | Store | Where a price applies. Kroger: one of 81 Atlanta-area stores. Walmart: one virtual store, `Walmart (national online)`, because its catalog prices are national. | `STORE_ID` | `dim_store` |
 | Product | One retailer's listing of an item. The same physical item at two retailers is two Products. | `RETAILER` + `PRODUCT_ID` (Kroger productId / Walmart itemId) | `dim_product` |
-| Shared Product | A physical item both retailers carry, proven by an identical UPC. The only basis for like-for-like cross-retailer comparison. | `UPC_A` (12-digit UPC-A) | `fct_cross_retailer_price_comparison` |
+| Item (master product) | The physical item behind one or two Products, identified by its GS1 GTIN. Its golden record (name, brand, category, size) survives from the listings by fixed rules. | `MASTER_PRODUCT_ID` = `gtin:` + `GTIN_14`, else the Product's key | `dim_product_master` |
+| Shared Product | An Item both retailers carry, proven by an identical GTIN. The only basis for like-for-like cross-retailer comparison. | `GTIN_14` (`UPC_A` is its 12-digit form) | `fct_cross_retailer_price_comparison` |
+| Brand | A maker's or retailer's label, with one canonical name across both retailers. Store brands carry the owning retailer and a tier. | `BRAND_ID` (normalised brand text) | `dim_brand` |
 | Price Observation | The price of a Product at a Store in a given week. | Product × Store × week | `fct_price_weekly` |
 | Promotion | A temporary reduced price: Kroger `promo` price, or a Walmart sale price below its MSRP. | Price Observation where `IS_ON_PROMO` | `fct_price_weekly` |
 | Unit Price | Effective price divided by normalized package size. | Product × Store, per `UNIT_BASIS` | summary/comparison marts |
@@ -22,9 +24,14 @@ from here. Change a definition here first, then propagate.
 
 - A Retailer has many Stores; a Store belongs to one Retailer.
 - A Retailer lists many Products; a Product belongs to one Retailer.
-- A Shared Product links exactly one Kroger Product to one Walmart Product via `UPC_A`.
+- An Item has one or two Products (one per Retailer); a Shared Product is an Item with both.
+- A Shared Product links exactly one Kroger Product to one Walmart Product via `GTIN_14`.
+- A Product has at most one Brand; a Brand has many Products at either or both Retailers.
 - A Price Observation belongs to one Product and one Store.
 - Every Product maps to zero or more Common Categories via the retailer category crosswalk.
+
+Master and reference data (which entities are governed, their keys, sources,
+stewardship and quality rules) are registered in `MASTER_DATA.md`.
 
 ## Definitions
 
@@ -42,7 +49,9 @@ Kroger stores (with the store named) and the **median** across stores; a specifi
 store, ZIP, or city when the shopper asks.
 
 **Common Category** — a retailer-neutral category (e.g. Dairy, Snacks) from the
-hand-curated crosswalk seed `retailer_category_crosswalk.csv`.
+hand-curated crosswalk seed `retailer_category_crosswalk.csv`. The categories
+themselves, and whether each is food or shelf-stable by default, are reference data
+in `common_category.csv`.
 
 **Unit price / unit basis** — effective price per ounce (weight), fluid ounce (volume),
 or item (count), from the parsed package size; pounds, grams, liters and gallons are
@@ -53,9 +62,16 @@ parse carries `PARSE_CONFIDENCE` (`high`, `low`, `none`); state it when it's not
 category, including household departments (cleaning, beauty, pet care). *Food*: food or
 drink categories only. Food questions, per-ounce rankings and price trends use food.
 
+**Brand** — one canonical name per brand (`dim_brand`), so "Land O' Lakes", "Land O
+Lakes" and "LAND O'LAKES" are one brand. Brand questions group by the canonical
+`BRAND`, never by the retailer's raw spelling (`BRAND_RAW`).
+
 **Store brand** — a retailer's own label (e.g. Kroger, Simple Truth, Private Selection;
-Great Value, Marketside), listed in `private_label_brands.csv`. Store-brand savings =
-its unit price vs the national-brand median in the same Common Category and unit basis.
+Great Value, Marketside, Walmart Private Label), marked in the brand master
+(`brand_master.csv`, `OWNER_RETAILER` and `STORE_BRAND_TIER`). Walmart's "Generic"
+label counts as its private label; "Unbranded" is missing data, not a brand.
+Store-brand savings = its unit price vs the national-brand median in the same
+Common Category and unit basis.
 
 **Price drop / mover** — change in effective price between the current week and N
 weeks ago (4, 8, or 12), in dollars and percent, for the same Product at the same Store.

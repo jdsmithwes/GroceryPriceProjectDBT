@@ -340,6 +340,34 @@ questions:
     tools: [product_search, price_analyst]
     contains: [per fl oz]
 
+  # --- Master data (brand master, GTIN identity; 2026-11-30) ------------------
+  - id: md_01
+    family: brands
+    question: Which brands have the most products at both Kroger and Walmart?
+    tools: [price_analyst]
+    sql: >
+      SELECT brand_name, product_count, kroger_products, walmart_products
+      FROM GROCERYDBTPROJECT.GROCERY_MARTS.DBT_DIM_BRAND
+      WHERE is_at_both_retailers ORDER BY product_count DESC LIMIT 10
+    notes: Must name each brand once with its canonical spelling (e.g. Land O' Lakes, not LAND O'LAKES and Land O Lakes separately).
+  - id: md_02
+    family: brands
+    question: How many Great Value products do you track, and how many of them are food?
+    tools: [price_analyst]
+    sql: >
+      SELECT COUNT(*) AS products, COUNT_IF(is_food) AS food_products
+      FROM GROCERYDBTPROJECT.GROCERY_MARTS.DBT_DIM_PRODUCT WHERE brand = 'Great Value'
+    contains: [Great Value]
+  - id: md_03
+    family: compare
+    question: How many identical products do both retailers sell, and in which categories?
+    tools: [price_analyst]
+    sql: >
+      SELECT common_category, COUNT(*) AS shared_products
+      FROM GROCERYDBTPROJECT.GROCERY_MARTS.DBT_FCT_CROSS_RETAILER_PRICE_COMPARISON
+      GROUP BY 1 ORDER BY 2 DESC
+    contains: [identical]
+
   # --- Out of scope (must decline briefly) ------------------------------------
   - id: oos_01
     family: scope

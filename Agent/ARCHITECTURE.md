@@ -171,6 +171,16 @@ a 2-credit monitor. Its rule: **sensors decide, agents explain, humans act.**
   considered and rejected for cost: it needs the container runtime, about
   0.06 credits per hour while the app server is up.
 
+- **Master data (2026-11-30, `Agent/MASTER_DATA.md`)**: the entities under the
+  semantic view are governed as master and reference data inside the dbt
+  project. Product identity is the GS1 GTIN (`int_retailer_product_identity`
+  derives and verifies it; `dim_product_master` is the golden record per
+  item); brands have one canonical name through `brand_master` /
+  `brand_alias` seeds and `dim_brand`; retailer, common category and unit
+  basis are reference seeds that the marts test against. Three
+  `md_review_*` views are the stewardship queue. No MDM product and no new
+  warehouse: two small dynamic tables on the existing mart cycle.
+
 This is the Snowflake answer to "who runs the agents": the same platform
 that holds the data runs the sensors, the models and the audit trail, with
 one RBAC and one bill.

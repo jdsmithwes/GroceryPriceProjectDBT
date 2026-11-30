@@ -1,0 +1,3 @@
+RETAILER_CODE,RETAILER_NAME,PRICE_SCOPE,COUNTRY,CURRENCY,DESCRIPTION
+kroger,Kroger,store,US,USD,"Kroger Products and Locations APIs; prices differ by store, collected for 81 Atlanta-area stores"
+walmart,Walmart,national,US,USD,"Walmart product catalog; one national online price per item, modeled as the virtual store walmart_national"

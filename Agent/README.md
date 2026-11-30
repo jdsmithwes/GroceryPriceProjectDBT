@@ -10,7 +10,8 @@ are in [ONTOLOGY.md](ONTOLOGY.md); the design review in
 
 | Layer | Object | Built by | Refresh |
 |---|---|---|---|
-| Marts | `GROCERY_MARTS.DBT_*` (17 dynamic tables) | dbt `models/marts/` | self, 24h lag |
+| Marts | `GROCERY_MARTS.DBT_*` (19 dynamic tables, incl. `DBT_DIM_BRAND` and `DBT_DIM_PRODUCT_MASTER`; 3 `DBT_MD_REVIEW_*` views) | dbt `models/marts/` | self, 24h lag |
+| Master data | seeds `retailer`, `common_category`, `unit_basis`, `brand_master`, `brand_alias`, `retailer_category_crosswalk` in `GROCERY_RAW.DBT_*`; register in `MASTER_DATA.md` | dbt `seeds/` | on `dbtg seed` |
 | Forecast | `GROCERY_ML.PRICE_FORECAST`, `SP_REFRESH_PRICE_FORECAST` | `Snowflake Scripts/Agent/02_forecast.sql` | task, Sundays 06:00 ET |
 | Semantic | `GROCERY_SEMANTIC.DBT_SV_GROCERY_PRICING` (semantic view) | dbt `models/semantic/sv_grocery_pricing.sql` | on `dbtg build` |
 | Search | `GROCERY_SEMANTIC.PRODUCT_SEARCH` over `PRODUCT_SEARCH_SOURCE` | `04_search_and_basket_tool.sql` | table refilled by the Sunday task; service re-indexes within 1 day |
@@ -39,6 +40,13 @@ Everything goes to the sandbox first (`GROCERY_DEV_*` schemas), then prod.
   `CREATE OR REPLACE AGENT` makes a new version.
 - **Definitions**: change `ONTOLOGY.md` first, then the semantic-view comments
   and the agent instructions that copy from it.
+- **Master and reference data** (`MASTER_DATA.md`): a brand, category,
+  retailer or unit-basis change is a seed edit (`seeds/brand_master.csv`,
+  `brand_alias.csv`, `common_category.csv`, `retailer_category_crosswalk.csv`,
+  …) built with `dbtg build --target sandbox --select <seed>+`, then
+  `dbtg seed --select <seed>` in prod; the dynamic tables pick it up on their
+  next refresh. The review queue is the three `GROCERY_MARTS.DBT_MD_REVIEW_*`
+  views (uncurated brands, unmapped category labels, product conflicts).
 
 ## Checking it
 
