@@ -35,6 +35,13 @@ seeds:
       - name: SOURCE_CATEGORY
         data_tests:
           - not_null
+      - name: COMMON_CATEGORY
+        description: "Target common category; blank excludes the label. Must exist in the common_category reference seed."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('common_category')
+                field: COMMON_CATEGORY
 
   - name: zip_centroids_ga
     description: >
@@ -59,35 +66,131 @@ seeds:
       - name: LONGITUDE
         description: "Internal-point longitude of the ZCTA."
 
-  - name: private_label_brands
+  # ---- Master and reference data (Agent/MASTER_DATA.md, 2026-11-30) ---------
+
+  - name: retailer
     description: >
-      Each retailer's own (private-label) brands, from the brands present in
-      the collected catalogs (2026-11-15). TIER groups them (value / core /
-      premium / natural / organic / bakery / ...). "Generic" and "Unbranded"
-      on Walmart are missing brand data, not a store brand, and are
-      deliberately excluded. Matching on BRAND is exact.
+      Reference data: the retailers whose prices are collected. RETAILER_CODE
+      is the value every mart's RETAILER column carries; models test against
+      this seed instead of a hard-coded list. PRICE_SCOPE says whether prices
+      differ by store (Kroger) or are one national price (Walmart).
     config:
       column_types:
-        RETAILER: varchar
-        BRAND: varchar
-        TIER: varchar
-    data_tests:
-      - dbt_utils.unique_combination_of_columns:
-          arguments:
-            combination_of_columns: [RETAILER, BRAND]
+        RETAILER_CODE: varchar
+        RETAILER_NAME: varchar
+        PRICE_SCOPE: varchar
+        COUNTRY: varchar
+        CURRENCY: varchar
+        DESCRIPTION: varchar
     columns:
-      - name: RETAILER
+      - name: RETAILER_CODE
+        data_tests: [not_null, unique]
+      - name: PRICE_SCOPE
         data_tests:
-          - not_null
           - accepted_values:
               arguments:
-                values: ['kroger', 'walmart']
-      - name: BRAND
-        description: "Brand name exactly as the retailer's catalog spells it."
+                values: ['store', 'national']
+
+  - name: common_category
+    description: >
+      Reference data: the retailer-neutral categories the crosswalk maps to,
+      one row each, with the facts the marts need about a category. IS_FOOD
+      drives dim_product.IS_FOOD and the category index's IS_FOOD_CATEGORY
+      (food questions, per-ounce rankings, trends); IS_SHELF_STABLE_DEFAULT is
+      the Walmart fallback for dim_product.IS_SHELF_STABLE (Kroger has a real
+      temperature signal). Baby is not flagged food because it mixes baby food
+      with diapers. retailer_category_crosswalk.COMMON_CATEGORY must exist here.
+    config:
+      column_types:
+        COMMON_CATEGORY: varchar
+        IS_FOOD: boolean
+        IS_SHELF_STABLE_DEFAULT: boolean
+        SORT_ORDER: number(5,0)
+        DESCRIPTION: varchar
+    columns:
+      - name: COMMON_CATEGORY
+        data_tests: [not_null, unique]
+      - name: IS_FOOD
         data_tests: [not_null]
-      - name: TIER
-        description: "Private-label tier: value, core, premium, natural, organic, bakery, fresh, meal_kit, baby, pet, household, health."
+      - name: IS_SHELF_STABLE_DEFAULT
         data_tests: [not_null]
+
+  - name: unit_basis
+    description: >
+      Reference data: the three unit bases unit prices are expressed in. Unit
+      prices compare only within one basis.
+    config:
+      column_types:
+        UNIT_BASIS: varchar
+        DISPLAY_NAME: varchar
+        MEASURE_TYPE: varchar
+        DESCRIPTION: varchar
+    columns:
+      - name: UNIT_BASIS
+        data_tests: [not_null, unique]
+      - name: MEASURE_TYPE
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['weight', 'volume', 'count']
+
+  - name: brand_master
+    description: >
+      Brand master data: curated brands with their canonical display name.
+      BRAND_ID is the brand_key normalisation of the name (upper-case
+      alphanumerics, accents folded), so a catalog spelling resolves to its
+      brand without a lookup. OWNER_RETAILER marks a store brand (private
+      label) and STORE_BRAND_TIER groups them. Seeded 2026-11-30 from the
+      brands sold at both retailers, the brands the catalogs spell several
+      ways, and the former private_label_brands seed; 'Walmart Private Label'
+      is the owner's name for Walmart's 'Generic' brand label. Brands not
+      listed here still exist in dim_brand with CURATION_STATUS 'auto'; see
+      md_review_brands for the ones worth curating next.
+    config:
+      column_types:
+        BRAND_ID: varchar
+        BRAND_NAME: varchar
+        OWNER_RETAILER: varchar
+        STORE_BRAND_TIER: varchar
+        NOTE: varchar
+    columns:
+      - name: BRAND_ID
+        data_tests: [not_null, unique]
+      - name: BRAND_NAME
+        data_tests: [not_null, unique]
+      - name: OWNER_RETAILER
+        description: "Retailer that owns the label, blank for national brands."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('retailer')
+                field: RETAILER_CODE
+      - name: STORE_BRAND_TIER
+        description: "Private-label tier: value, core, premium, natural, organic, bakery, fresh, meal_kit, baby, pet, household, health, apparel. Blank for national brands."
+
+  - name: brand_alias
+    description: >
+      Brand alias table: redirects a normalised brand key to a BRAND_ID when
+      the normaliser alone cannot (a different word, a placeholder label). A
+      blank BRAND_ID means the key is not a brand at all (Walmart's
+      'Unbranded' = missing brand data), so the product gets no BRAND_ID.
+    config:
+      column_types:
+        ALIAS_KEY: varchar
+        BRAND_ID: varchar
+        NOTE: varchar
+    columns:
+      - name: ALIAS_KEY
+        data_tests: [not_null, unique]
+      - name: BRAND_ID
+        description: "Target brand; must exist in brand_master, or be blank to suppress."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('brand_master')
+                field: BRAND_ID
+              config:
+                where: "nullif(trim(BRAND_ID), '') is not null"
 
   - name: diet_guideline
     description: >

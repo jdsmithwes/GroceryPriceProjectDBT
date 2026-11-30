@@ -1,0 +1,10 @@
+ALIAS_KEY,BRAND_ID,NOTE
+GENERIC,WALMARTPRIVATELABEL,Walmart 'Generic'/'generic' brand label (owner decision 2026-11-30)
+UNBRANDED,,"Walmart 'Unbranded' = missing brand data, not a brand; blank BRAND_ID means no brand"
+THEALLENS,ALLENS,'The Allens' and 'Allens' are the same canned-vegetable brand
+MTOLIVEPICKLE,MTOLIVE,Walmart 'Mt. Olive Pickle' = Mt. Olive (35 shared GTINs disagreed)
+BRUCESYAMS,BRUCES,Walmart 'Bruce's Yams' = Bruce's
+BIGELOWTEA,BIGELOW,Walmart 'Bigelow Tea' = Bigelow
+STARBUCKSATHOME,STARBUCKS,Walmart 'Starbucks at Home' = Starbucks grocery line
+LOUISIANABRAND,LOUISIANA,Kroger 'Louisiana Brand' = Walmart 'Louisiana' (same GTINs)
+SEATTLESBESTCOFFEE,SEATTLESBEST,Walmart 'Seattle's Best Coffee' = Seattle's Best

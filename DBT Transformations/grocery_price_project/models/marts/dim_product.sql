@@ -6,40 +6,56 @@
 ) }}
 
 -- One row per retailer listing (ontology: Product). The same physical item
--- at both retailers is two rows, linked by UPC_A / MATCHED_PRODUCT_ID when
--- int_retailer_common_upcs proves they're identical.
+-- at both retailers is two rows that share a MASTER_PRODUCT_ID / GTIN_14
+-- (int_retailer_product_identity) and are linked by UPC_A / MATCHED_PRODUCT_ID
+-- when int_retailer_common_upcs proves they're identical. dim_product_master
+-- is the one-row-per-item golden record above this table.
 --
 -- IS_GROCERY = the item maps to a common category in the crosswalk. That
 -- filters out Walmart's Flower Shop / Food Gifts, but still includes
 -- household departments (Beauty, Pet Care, Cleaning, Sporting Goods...).
--- IS_FOOD = at least one of its categories is food or drink (var
--- food_common_categories) — use it for food questions, per-ounce rankings and
--- category trends, or lipstick ($999/oz) and cat food show up.
+-- IS_FOOD = at least one of its categories is food or drink (common_category
+-- seed, IS_FOOD) — use it for food questions, per-ounce rankings and category
+-- trends, or lipstick ($999/oz) and cat food show up.
+--
+-- BRAND is the canonical name from dim_brand (brand master); BRAND_RAW is the
+-- retailer's own spelling. IS_STORE_BRAND / STORE_BRAND_TIER come from the
+-- brand master's owner retailer and tier.
 --
 -- PACKAGE_QUANTITY / UNIT_BASIS / PARSE_CONFIDENCE come from
--- int_product_unit_size (per-ounce pricing); IS_STORE_BRAND /
--- STORE_BRAND_TIER from the private_label_brands seed.
+-- int_product_unit_size (per-ounce pricing).
 --
 -- IS_SHELF_STABLE: Kroger has a real signal (TEMPERATURE = 'Ambient').
--- Walmart has none, so it falls back to common categories that are
--- shelf-stable by nature (var shelf_stable_common_categories).
+-- Walmart has none, so it falls back to the primary common category's
+-- IS_SHELF_STABLE_DEFAULT (common_category seed).
 
-{% set shelf_stable = var('shelf_stable_common_categories') %}
-{% set food = var('food_common_categories') %}
-
-with categories as (
+with category_ref as (
 
     select
-        RETAILER,
-        PRODUCT_ID,
-        array_agg(distinct COMMON_CATEGORY) within group (order by COMMON_CATEGORY) as COMMON_CATEGORIES,
-        min(COMMON_CATEGORY) as PRIMARY_COMMON_CATEGORY,
-        max(SOURCE_CATEGORY) as SOURCE_CATEGORY,
-        max(SOURCE_SUBCATEGORY) as SOURCE_SUBCATEGORY
+        COMMON_CATEGORY,
+        IS_FOOD,
+        IS_SHELF_STABLE_DEFAULT
 
-    from {{ ref('int_retailer_product_categories') }}
-    where CROSSWALK_STATUS = 'mapped'
-    group by RETAILER, PRODUCT_ID
+    from {{ ref('common_category') }}
+
+),
+
+categories as (
+
+    select
+        c.RETAILER,
+        c.PRODUCT_ID,
+        array_agg(distinct c.COMMON_CATEGORY) within group (order by c.COMMON_CATEGORY) as COMMON_CATEGORIES,
+        min(c.COMMON_CATEGORY) as PRIMARY_COMMON_CATEGORY,
+        max(c.SOURCE_CATEGORY) as SOURCE_CATEGORY,
+        max(c.SOURCE_SUBCATEGORY) as SOURCE_SUBCATEGORY,
+        boolor_agg(coalesce(r.IS_FOOD, false)) as IS_FOOD
+
+    from {{ ref('int_retailer_product_categories') }} c
+    left join category_ref r
+        on r.COMMON_CATEGORY = c.COMMON_CATEGORY
+    where c.CROSSWALK_STATUS = 'mapped'
+    group by c.RETAILER, c.PRODUCT_ID
 
 ),
 
@@ -56,7 +72,7 @@ kroger as (
         'kroger' as RETAILER,
         k.PRODUCT_ID,
         k.DESCRIPTION as PRODUCT_NAME,
-        k.BRAND,
+        k.BRAND as BRAND_RAW,
         k.SIZE as SIZE_TEXT,
         k.UPC,
         m.UPC_A,
@@ -65,6 +81,7 @@ kroger as (
         c.COMMON_CATEGORIES,
         coalesce(c.SOURCE_CATEGORY, k.CATEGORIES) as SOURCE_CATEGORY,
         c.SOURCE_SUBCATEGORY,
+        coalesce(c.IS_FOOD, false) as IS_FOOD,
         k.TEMPERATURE,
         c.PRODUCT_ID is not null and k.TEMPERATURE = 'Ambient' as IS_SHELF_STABLE,
         null::number(3, 2) as CUSTOMER_RATING,
@@ -98,7 +115,7 @@ walmart as (
         'walmart' as RETAILER,
         w.ITEM_ID as PRODUCT_ID,
         w.NAME as PRODUCT_NAME,
-        w.BRAND_NAME as BRAND,
+        w.BRAND_NAME as BRAND_RAW,
         null::varchar as SIZE_TEXT,
         w.UPC,
         m.UPC_A,
@@ -107,10 +124,9 @@ walmart as (
         c.COMMON_CATEGORIES,
         c.SOURCE_CATEGORY,
         c.SOURCE_SUBCATEGORY,
+        coalesce(c.IS_FOOD, false) as IS_FOOD,
         null::varchar as TEMPERATURE,
-        c.PRIMARY_COMMON_CATEGORY in (
-            {%- for cat in shelf_stable %}'{{ cat }}'{{ ',' if not loop.last }}{% endfor -%}
-        ) as IS_SHELF_STABLE,
+        coalesce(r.IS_SHELF_STABLE_DEFAULT, false) as IS_SHELF_STABLE,
         try_to_number(w.CUSTOMER_RATING, 3, 2) as CUSTOMER_RATING,
         try_to_number(w.NUM_REVIEWS) as NUM_REVIEWS,
         w.MEDIUM_IMAGE as IMAGE_URL,
@@ -120,6 +136,8 @@ walmart as (
     left join categories c
         on c.RETAILER = 'walmart'
         and c.PRODUCT_ID = w.ITEM_ID
+    left join category_ref r
+        on r.COMMON_CATEGORY = c.PRIMARY_COMMON_CATEGORY
     left join matches m
         on m.WALMART_ITEM_ID = w.ITEM_ID
 
@@ -134,11 +152,37 @@ unioned as (
 )
 
 select
-    u.*,
+    u.RETAILER,
+    u.PRODUCT_ID,
+    u.PRODUCT_NAME,
+
+    ---------- brand (dim_brand: brand master + brand_alias)
+    b.BRAND_NAME as BRAND,
+    u.BRAND_RAW,
+    i.BRAND_ID,
+
+    u.SIZE_TEXT,
+    u.UPC,
+    u.UPC_A,
+    u.MATCHED_PRODUCT_ID,
+
+    ---------- master identity (int_retailer_product_identity)
+    i.GTIN_14,
+    i.GTIN_SOURCE,
+    i.MASTER_PRODUCT_ID,
+
+    u.PRIMARY_COMMON_CATEGORY,
+    u.COMMON_CATEGORIES,
+    u.SOURCE_CATEGORY,
+    u.SOURCE_SUBCATEGORY,
+    u.TEMPERATURE,
+    u.IS_SHELF_STABLE,
+    u.CUSTOMER_RATING,
+    u.NUM_REVIEWS,
+    u.IMAGE_URL,
+    u.DATA_AS_OF,
     u.PRIMARY_COMMON_CATEGORY is not null as IS_GROCERY,
-    coalesce(arrays_overlap(u.COMMON_CATEGORIES, array_construct(
-        {%- for cat in food %}'{{ cat }}'{{ ',' if not loop.last }}{% endfor -%}
-    )), false) as IS_FOOD,
+    u.IS_FOOD,
     u.UPC_A is not null as HAS_EXACT_MATCH,
     u.RETAILER || ':' || u.PRODUCT_ID as PRODUCT_KEY,
 
@@ -148,19 +192,21 @@ select
     s.ITEMS_IN_PACKAGE,
     coalesce(s.PARSE_CONFIDENCE, 'none') as PARSE_CONFIDENCE,
 
-    ---------- store brand (private_label_brands seed)
-    pl.BRAND is not null as IS_STORE_BRAND,
-    pl.TIER as STORE_BRAND_TIER,
+    ---------- store brand (brand master owner retailer + tier)
+    coalesce(b.IS_STORE_BRAND, false) as IS_STORE_BRAND,
+    b.STORE_BRAND_TIER,
 
     ---------- product type (GROCERY_ML.PRODUCT_TYPE, Cortex-labeled; food only)
     pt.PRODUCT_TYPE
 
 from unioned u
+left join {{ ref('int_retailer_product_identity') }} i
+    on i.RETAILER = u.RETAILER
+    and i.PRODUCT_ID = u.PRODUCT_ID
+left join {{ ref('dim_brand') }} b
+    on b.BRAND_ID = i.BRAND_ID
 left join {{ ref('int_product_unit_size') }} s
     on s.RETAILER = u.RETAILER
     and s.PRODUCT_ID = u.PRODUCT_ID
-left join {{ ref('private_label_brands') }} pl
-    on pl.RETAILER = u.RETAILER
-    and pl.BRAND = u.BRAND
 left join {{ source('ml', 'product_type') }} pt
     on pt.PRODUCT_KEY = u.RETAILER || ':' || u.PRODUCT_ID

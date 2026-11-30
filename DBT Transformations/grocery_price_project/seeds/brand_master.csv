@@ -1,0 +1,227 @@
+BRAND_ID,BRAND_NAME,OWNER_RETAILER,STORE_BRAND_TIER,NOTE
+ABOUND,Abound,kroger,pet,store brand
+BAKERYFRESH,Bakery Fresh,kroger,bakery,store brand
+BAKERYFRESHGOODNESS,Bakery Fresh Goodness,kroger,bakery,store brand
+BIGK,Big K,kroger,value,store brand
+COMFORTS,Comforts,kroger,baby,store brand
+EVERYDAYLIVING,Everyday Living,kroger,household,store brand
+HDDESIGNS,HD Designs,kroger,household,store brand
+HERITAGEFARM,Heritage Farm,kroger,value,store brand
+HOMECHEF,Home Chef,kroger,meal_kit,store brand
+KROGER,Kroger,kroger,core,store brand
+KROGERCARBMASTER,Kroger Carbmaster,kroger,core,store brand
+KROGERMERCADO,Kroger Mercado,kroger,core,store brand
+MURRAYS,Murray's,kroger,premium,store brand
+PETPRIDE,Pet Pride,kroger,pet,store brand
+PRIVATESELECTION,Private Selection,kroger,premium,store brand
+SIMPLETRUTH,Simple Truth,kroger,natural,store brand
+SIMPLETRUTHORGANIC,Simple Truth Organic,kroger,organic,store brand
+SMARTWAY,Smart Way,kroger,value,store brand
+EQUATE,Equate,walmart,health,store brand
+FRESHNESSGUARANTEED,Freshness Guaranteed,walmart,bakery,store brand
+GEORGE,George,walmart,apparel,store brand
+GREATVALUE,Great Value,walmart,core,store brand
+MARKETSIDE,Marketside,walmart,fresh,store brand
+NOBOUNDARIES,No Boundaries,walmart,apparel,store brand
+SAMSCHOICE,Sam's Choice,walmart,premium,store brand
+WALMART,Walmart,walmart,core,store brand
+WALMARTPRIVATELABEL,Walmart Private Label,walmart,core,owner decision 2026-11-30: Walmart's 'Generic' brand label is its unbranded private label; mapped here via brand_alias
+7UP,7UP,,,sold at both retailers
+ACCENT,Ac'cent,,,sold at both retailers; 2 spellings in the catalogs
+ACTIVIA,Activia,,,sold at both retailers
+ALLENS,Allens,,,alias target: 'The Allens' folds into it
+ANNIES,Annie's,,,sold at both retailers
+ARMHAMMER,Arm & Hammer,,,sold at both retailers; 2 spellings in the catalogs
+ARMOUR,Armour,,,sold at both retailers
+BGFOODS,B&G Foods,,,2 spellings in the catalogs
+BABYRUTH,Baby Ruth,,,sold at both retailers
+BACKTONATURE,Back to Nature,,,sold at both retailers
+BAKERS,Baker's,,,sold at both retailers; 2 spellings in the catalogs
+BAKERSINN,Bakers Inn,,,2 spellings in the catalogs
+BANQUET,Banquet,,,sold at both retailers
+BARS,Bar-S,,,sold at both retailers; 2 spellings in the catalogs
+BARILLA,Barilla,,,sold at both retailers
+BARQS,Barq's,,,sold at both retailers
+BELGIOIOSO,BelGioioso,,,sold at both retailers
+BERTOLLI,Bertolli,,,sold at both retailers
+BIGELOW,Bigelow,,,alias target (brand conflict review 2026-11-30)
+BLUEBONNET,Blue Bonnet,,,sold at both retailers
+BOSTONMARKET,Boston Market,,,sold at both retailers
+BRAGG,Bragg,,,sold at both retailers
+BREYERS,Breyers,,,sold at both retailers
+BRUCES,Bruce's,,,sold at both retailers
+BRUMMELBROWN,Brummel & Brown,,,sold at both retailers
+BUITONI,Buitoni,,,sold at both retailers
+BUMBLEBEE,Bumble Bee,,,sold at both retailers
+BUTTERBALL,Butterball,,,sold at both retailers
+BUTTERFINGER,Butterfinger,,,sold at both retailers
+CH,C&H,,,sold at both retailers
+CARNATION,Carnation,,,sold at both retailers
+CHICHIS,Chi-Chi's,,,sold at both retailers
+CHIPSAHOY,Chips Ahoy!,,,sold at both retailers
+CLAMATO,Clamato,,,sold at both retailers
+COCACOLA,Coca-Cola,,,sold at both retailers
+COFFEEMATE,Coffee mate,,,sold at both retailers
+COMMUNITYCOFFEE,Community Coffee,,,sold at both retailers
+COUNTRYCROCK,Country Crock,,,sold at both retailers
+COUNTRYTIME,Country Time,,,sold at both retailers
+DANOSSEASONING,Dan-O's Seasoning,,,sold at both retailers
+DANIMALS,Danimals,,,sold at both retailers
+DANNON,Dannon,,,sold at both retailers
+DASANI,Dasani,,,sold at both retailers; 2 spellings in the catalogs
+DELMONTE,Del Monte,,,sold at both retailers
+DELIMEX,Delimex,,,sold at both retailers
+DELTA,Delta,,,2 spellings in the catalogs
+DIETCOKE,Diet Coke,,,sold at both retailers
+DINTYMOORE,Dinty Moore,,,sold at both retailers
+DISNEY,Disney,,,sold at both retailers
+DIXIECRYSTALS,Dixie Crystals,,,sold at both retailers
+DRPEPPER,Dr Pepper,,,sold at both retailers; 2 spellings in the catalogs
+ECKRICH,Eckrich,,,sold at both retailers
+EGGBEATERS,Egg Beaters,,,sold at both retailers
+EIGHTOCLOCK,Eight O'Clock,,,sold at both retailers
+ENTENMANNS,Entenmann's,,,sold at both retailers
+FANTA,Fanta,,,sold at both retailers
+FLEISCHMANNS,Fleischmann's,,,sold at both retailers
+FRESCA,Fresca,,,sold at both retailers
+FRESHGOURMET,Fresh Gourmet,,,sold at both retailers
+FRESHLIKE,Freshlike,,,sold at both retailers
+GERBER,Gerber,,,sold at both retailers
+GEVALIA,Gevalia,,,sold at both retailers
+GHIRARDELLI,Ghirardelli,,,sold at both retailers
+GOLDENCRISP,Golden Crisp,,,sold at both retailers
+GOLDENFLAKE,Golden Flake,,,sold at both retailers
+GOLDFISH,Goldfish,,,sold at both retailers
+GRANDMAS,Grandma's,,,sold at both retailers
+GRAPENUTS,Grape-Nuts,,,sold at both retailers; 2 spellings in the catalogs
+GREATGRAINS,Great Grains,,,sold at both retailers
+HAMBURGERHELPER,Hamburger Helper,,,sold at both retailers
+HAWAIIANPUNCH,Hawaiian Punch,,,sold at both retailers
+HEALTHYCHOICE,Healthy Choice,,,sold at both retailers
+HEINZ,Heinz,,,sold at both retailers
+HELLMANNS,Hellmann's,,,sold at both retailers
+HERBOX,Herb-Ox,,,sold at both retailers
+HERDEZ,Herdez,,,sold at both retailers
+HERSHEYS,Hershey's,,,sold at both retailers
+HIC,Hi-C,,,sold at both retailers
+HOMEPRIDE,Homepride,,,2 spellings in the catalogs
+HONEYBUNCHESOFOATS,Honey Bunches of Oats,,,sold at both retailers
+HONEYMAID,Honey Maid,,,sold at both retailers
+HONEYCOMB,Honeycomb,,,sold at both retailers; 2 spellings in the catalogs
+HORMEL,Hormel,,,sold at both retailers
+HOSTESS,Hostess,,,sold at both retailers
+HUNTS,Hunt's,,,sold at both retailers
+HURSTS,Hurst's,,,sold at both retailers
+IMPERIAL,Imperial,,,sold at both retailers
+INTERNATIONALDELIGHT,International Delight,,,sold at both retailers
+JELLO,Jell-O,,,sold at both retailers
+JENNIEO,Jennie-O,,,sold at both retailers; 2 spellings in the catalogs
+JETPUFFED,Jet-Puffed,,,sold at both retailers
+JONESDAIRYFARM,Jones Dairy Farm,,,sold at both retailers
+JUICYJUICE,Juicy Juice,,,sold at both retailers
+KAUKAUNA,Kaukauna,,,sold at both retailers
+KINGOSCAR,King Oscar,,,sold at both retailers
+KNORR,Knorr,,,sold at both retailers
+KOOLAID,Kool-Aid,,,sold at both retailers
+KRAFT,Kraft,,,sold at both retailers
+LABURRITA,La Burrita,,,sold at both retailers
+LACHOY,La Choy,,,sold at both retailers
+LANDOLAKES,Land O' Lakes,,,sold at both retailers; 3 spellings in the catalogs
+LAWRYS,Lawry's,,,sold at both retailers
+LEANCUISINE,Lean Cuisine,,,sold at both retailers
+LIBBYS,Libby's,,,sold at both retailers
+LIGHTNFLUFFY,Light 'n Fluffy,,,sold at both retailers
+LIGHTFIT,Light + Fit,,,sold at both retailers; 2 spellings in the catalogs
+LINDT,Lindt,,,sold at both retailers
+LITTLEDEBBIE,Little Debbie,,,sold at both retailers
+LLOYDS,Lloyd's,,,sold at both retailers
+LOUANA,LouAna,,,2 spellings in the catalogs
+LOUISIANA,Louisiana,,,alias target (brand conflict review 2026-11-30)
+LUCKYLEAF,Lucky Leaf,,,sold at both retailers
+MAHATMA,Mahatma,,,sold at both retailers
+MAIZENA,Maizena,,,sold at both retailers
+MALTOMEAL,Malt-O-Meal,,,sold at both retailers
+MANWICH,Manwich,,,sold at both retailers
+MARIES,Marie's,,,4 spellings in the catalogs
+MARTHAWHITE,Martha White,,,sold at both retailers
+MARUCHAN,Maruchan,,,sold at both retailers
+MASECA,Maseca,,,sold at both retailers; 2 spellings in the catalogs
+MAXWELLHOUSE,Maxwell House,,,sold at both retailers
+MCCORMICK,McCormick,,,sold at both retailers
+MELITTA,Melitta,,,sold at both retailers
+MELLOYELLO,Mello Yello,,,sold at both retailers
+MINUTEMAID,Minute Maid,,,sold at both retailers
+MOMSBEST,Mom's Best,,,sold at both retailers
+MOTTS,Mott's,,,sold at both retailers
+MTOLIVE,Mt. Olive,,,alias target (brand conflict review 2026-11-30)
+MUSSELMANS,Musselman's,,,sold at both retailers
+NABISCO,Nabisco,,,sold at both retailers
+NESCAFE,Nescafé,,,sold at both retailers; 2 spellings in the catalogs
+NESQUIK,Nesquik,,,sold at both retailers
+NESTLE,Nestle,,,sold at both retailers; 2 spellings in the catalogs
+NESTLETOLLHOUSE,Nestlé Toll House,,,sold at both retailers; 3 spellings in the catalogs
+NILLA,Nilla,,,2 spellings in the catalogs
+NOYOLKS,No Yolks,,,sold at both retailers
+NUTTERBUTTER,Nutter Butter,,,sold at both retailers
+OCEANSPRAY,Ocean Spray,,,sold at both retailers
+ODOMSTENNESSEEPRIDE,Odom's Tennessee Pride,,,sold at both retailers
+OREO,Oreo,,,sold at both retailers; 2 spellings in the catalogs
+ORVILLEREDENBACHERS,Orville Redenbacher's,,,sold at both retailers
+OSCARMAYER,Oscar Mayer,,,sold at both retailers
+PAGODA,PAGODA,,,sold at both retailers
+PARKAY,Parkay,,,sold at both retailers
+PAYDAY,Payday,,,sold at both retailers; 2 spellings in the catalogs
+PELOPONNESE,Peloponnese,,,sold at both retailers
+PEPPERIDGEFARM,Pepperidge Farm,,,sold at both retailers
+PLANTERS,Planters,,,2 spellings in the catalogs
+POMWONDERFUL,POM Wonderful,,,sold at both retailers
+POPCHIPS,popchips,,,sold at both retailers
+POST,Post,,,2 spellings in the catalogs
+PREMIUM,Premium,,,sold at both retailers
+QUAKER,Quaker,,,sold at both retailers
+RAGU,Ragu,,,sold at both retailers; 2 spellings in the catalogs
+RAISINBRAN,Raisin Bran,,,sold at both retailers
+RANCHSTYLE,Ranch Style,,,sold at both retailers
+REALEMON,ReaLemon,,,sold at both retailers
+REDBARON,Red Baron,,,sold at both retailers
+RESERS,Reser's,,,sold at both retailers
+RITZ,Ritz,,,sold at both retailers; 2 spellings in the catalogs
+RONZONI,Ronzoni,,,sold at both retailers
+ROSARITA,Rosarita,,,sold at both retailers
+SANGIORGIO,San Giorgio,,,sold at both retailers
+SARGENTO,Sargento,,,sold at both retailers
+SEATTLESBEST,Seattle's Best,,,alias target (brand conflict review 2026-11-30)
+SHAKENBAKE,Shake 'N Bake,,,sold at both retailers
+SILK,Silk,,,sold at both retailers
+SKIPPY,Skippy,,,sold at both retailers
+SMARTONES,Smart Ones,,,sold at both retailers; 2 spellings in the catalogs
+SPAM,Spam,,,sold at both retailers; 2 spellings in the catalogs
+SPRITE,Sprite,,,sold at both retailers
+SQUIRT,Squirt,,,sold at both retailers
+STAR,Star,,,sold at both retailers; 2 spellings in the catalogs
+STARBUCKS,Starbucks,,,sold at both retailers
+STASH,Stash,,,sold at both retailers
+STOVETOP,Stove Top,,,sold at both retailers
+SUCCESS,Success,,,sold at both retailers
+SUNCHIPS,Sun Chips,,,2 spellings in the catalogs
+SUNVISTA,Sun Vista,,,sold at both retailers; 2 spellings in the catalogs
+SWEETBABYRAYS,Sweet Baby Ray's,,,sold at both retailers
+TASSIMO,Tassimo,,,sold at both retailers
+TAZO,Tazo,,,sold at both retailers; 2 spellings in the catalogs
+TETLEY,Tetley,,,sold at both retailers
+TILLAMOOK,Tillamook,,,sold at both retailers
+TOMBSTONE,Tombstone,,,2 spellings in the catalogs
+TOOTSIE,Tootsie,,,sold at both retailers
+TOOTSIEROLL,Tootsie Roll,,,sold at both retailers
+TREETOP,Tree Top,,,sold at both retailers
+TRIDENTSEAFOODS,Trident Seafoods,,,sold at both retailers
+TRISCUIT,Triscuit,,,sold at both retailers
+VEGALL,Veg-All,,,sold at both retailers
+WASA,Wasa,,,sold at both retailers
+WEBER,Weber,,,sold at both retailers
+WELCHS,Welch's,,,sold at both retailers
+WHEATTHINS,Wheat Thins,,,sold at both retailers
+WHITEHOUSE,White House,,,sold at both retailers
+WONDER,Wonder,,,sold at both retailers
+YOOHOO,Yoo-hoo,,,sold at both retailers; 2 spellings in the catalogs
+ZATARAINS,Zatarain's,,,sold at both retailers

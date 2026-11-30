@@ -16,51 +16,101 @@ models:
         description: "Kroger locationId, or 'walmart_national' for Walmart."
         data_tests: [not_null, unique]
       - name: RETAILER
-        description: "'kroger' or 'walmart'."
+        description: "Retailer code (retailer reference seed): 'kroger' or 'walmart'."
         data_tests:
           - not_null
-          - accepted_values:
+          - relationships:
               arguments:
-                values: ['kroger', 'walmart']
+                to: ref('retailer')
+                field: RETAILER_CODE
       - name: STORE_NAME
         description: "Store display name, e.g. 'Kroger - Georgetown'."
       - name: CITY
         description: "Store city (Kroger only)."
       - name: ZIP_CODE
         description: "Store 5-digit ZIP code (Kroger only); join to zip_centroids_ga for distance."
+        data_tests:
+          - dbt_expectations.expect_column_values_to_match_regex:
+              arguments:
+                regex: '^[0-9]{5}$'
+                row_condition: "not IS_VIRTUAL_STORE"
       - name: LATITUDE
         description: "Store latitude (Kroger only)."
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 30.3
+                max_value: 35.1
+                row_condition: "not IS_VIRTUAL_STORE"
       - name: LONGITUDE
         description: "Store longitude (Kroger only)."
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: -85.7
+                max_value: -80.8
+                row_condition: "not IS_VIRTUAL_STORE"
       - name: IS_VIRTUAL_STORE
-        description: "TRUE for the Walmart national row."
+        description: "TRUE for the Walmart national row (exactly one per national retailer)."
       - name: DATA_AS_OF
         description: "When this store's details were last collected."
 
   - name: dim_product
     description: >
       One row per retailer product listing. The same physical item at both
-      retailers is two rows linked by UPC_A / MATCHED_PRODUCT_ID. Filter
-      IS_GROCERY = TRUE for shopping questions (excludes Walmart's Flower
-      Shop / Food Gifts and Kroger non-food departments).
+      retailers is two rows that share a MASTER_PRODUCT_ID (GTIN) and are
+      linked by UPC_A / MATCHED_PRODUCT_ID; dim_product_master is the one row
+      per item above this. Filter IS_GROCERY = TRUE for shopping questions
+      (excludes Walmart's Flower Shop / Food Gifts and Kroger non-food
+      departments). BRAND is the canonical brand name from the brand master.
     columns:
       - name: PRODUCT_KEY
         description: "RETAILER:PRODUCT_ID — unique key across both retailers."
         data_tests: [not_null, unique]
       - name: RETAILER
-        description: "'kroger' or 'walmart'."
+        description: "Retailer code (retailer reference seed): 'kroger' or 'walmart'."
         data_tests:
           - not_null
-          - accepted_values:
+          - relationships:
               arguments:
-                values: ['kroger', 'walmart']
+                to: ref('retailer')
+                field: RETAILER_CODE
       - name: PRODUCT_ID
         description: "Kroger productId or Walmart itemId (text — Kroger IDs have meaningful leading zeros)."
         data_tests: [not_null]
       - name: PRODUCT_NAME
         description: "Product name/description as the retailer lists it."
       - name: BRAND
-        description: "Brand name."
+        description: "Canonical brand name from the brand master (dim_brand), so one brand has one spelling across both retailers. Null when the listing has no brand."
+      - name: BRAND_RAW
+        description: "Brand text exactly as the retailer's catalog spells it."
+      - name: BRAND_ID
+        description: "Brand master key (normalised brand text after brand_alias). Join to dim_brand."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_brand')
+                field: BRAND_ID
+      - name: GTIN_14
+        description: "GS1 GTIN-14 of the physical item, verified against its check digit (Kroger: productId plus computed check digit; Walmart: UPC-A). Null when the retailer gave no valid code."
+        data_tests:
+          - dbt_expectations.expect_column_values_to_match_regex:
+              arguments:
+                regex: '^[0-9]{14}$'
+      - name: GTIN_SOURCE
+        description: "Where GTIN_14 came from: kroger_product_id, walmart_upc, walmart_upc_delisted."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['kroger_product_id', 'walmart_upc', 'walmart_upc_delisted']
+      - name: MASTER_PRODUCT_ID
+        description: "Key of the physical item across retailers: 'gtin:' + GTIN_14, or the PRODUCT_KEY when no GTIN exists. Join to dim_product_master."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product_master')
+                field: MASTER_PRODUCT_ID
       - name: SIZE_TEXT
         description: "Package size as Kroger lists it (e.g. '16 oz', '12 ct / 4 oz'). Null for Walmart, whose size is embedded in PRODUCT_NAME."
       - name: UPC_A
@@ -91,11 +141,12 @@ models:
       - name: PACKAGE_QUANTITY
         description: "Package size in UNIT_BASIS units (multipacks multiplied out), parsed from Kroger SIZE or the Walmart product name."
       - name: UNIT_BASIS
-        description: "'oz' (weight), 'fl_oz' (volume) or 'ct' (item count). Compare unit prices only within the same basis."
+        description: "'oz' (weight), 'fl_oz' (volume) or 'ct' (item count), per the unit_basis reference seed. Compare unit prices only within the same basis."
         data_tests:
-          - accepted_values:
+          - relationships:
               arguments:
-                values: ['oz', 'fl_oz', 'ct']
+                to: ref('unit_basis')
+                field: UNIT_BASIS
       - name: PARSE_CONFIDENCE
         description: "high, low (caveat the per-unit price), none (no usable size)."
         data_tests:
@@ -104,11 +155,115 @@ models:
               arguments:
                 values: ['high', 'low', 'none']
       - name: IS_STORE_BRAND
-        description: "TRUE for the retailer's own label (Kroger, Private Selection, Simple Truth, Great Value, Marketside, ...)."
+        description: "TRUE for the retailer's own label (brand master OWNER_RETAILER set: Kroger, Private Selection, Simple Truth, Great Value, Marketside, Walmart Private Label, ...)."
+        data_tests: [not_null]
       - name: STORE_BRAND_TIER
-        description: "Store-brand tier: value, core, premium, natural, organic, bakery, fresh, meal_kit, baby, pet, household, health."
+        description: "Store-brand tier from the brand master: value, core, premium, natural, organic, bakery, fresh, meal_kit, baby, pet, household, health, apparel."
       - name: PRODUCT_TYPE
         description: "What the item is, as a short lowercase phrase (peanut butter, whole turkey, turkey lunch meat, cat food). Cortex-labeled (source ml.product_type); food products only, null otherwise. Filter on it to compare like with like."
+
+  - name: dim_brand
+    description: >
+      Brand master: one row per BRAND_ID. Curated rows come from the
+      brand_master seed (canonical name, store-brand owner and tier); every
+      other brand the catalogs carry is present with CURATION_STATUS 'auto'
+      and its most common spelling as the name, so dim_product.BRAND_ID always
+      resolves here. Group brand questions by BRAND_NAME.
+    columns:
+      - name: BRAND_ID
+        description: "Normalised brand key: upper-case letters and digits only, accents folded (Land O' Lakes -> LANDOLAKES)."
+        data_tests: [not_null, unique]
+      - name: BRAND_NAME
+        description: "Canonical display name: curated, or the most common catalog spelling for auto rows."
+        data_tests: [not_null]
+      - name: OWNER_RETAILER
+        description: "Retailer that owns the label; null for national brands."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('retailer')
+                field: RETAILER_CODE
+      - name: IS_STORE_BRAND
+        description: "TRUE when OWNER_RETAILER is set (private label)."
+        data_tests: [not_null]
+      - name: STORE_BRAND_TIER
+        description: "Private-label tier (value, core, premium, natural, organic, bakery, fresh, meal_kit, baby, pet, household, health, apparel)."
+      - name: CURATION_STATUS
+        description: "'curated' (in brand_master) or 'auto' (discovered in a catalog, not reviewed)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['curated', 'auto']
+      - name: PRODUCT_COUNT
+        description: "Listings carrying this brand across both retailers (0 = curated brand no longer in the catalogs)."
+      - name: IS_AT_BOTH_RETAILERS
+        description: "TRUE when both Kroger and Walmart list products of this brand."
+      - name: SPELLINGS
+        description: "Every catalog spelling that resolves to this brand (array)."
+
+  - name: dim_product_master
+    description: >
+      Product master (golden record): one row per physical item across
+      retailers, keyed by MASTER_PRODUCT_ID ('gtin:' + GTIN_14, or the
+      listing's PRODUCT_KEY when it has no GTIN). Name, brand, category and
+      size survive from upcdatabase.org, then Kroger, then Walmart;
+      BRAND_CONFLICT / CATEGORY_CONFLICT flag where the two retailers'
+      listings disagree. Use dim_product for prices; use this to count items
+      once regardless of retailer.
+    columns:
+      - name: MASTER_PRODUCT_ID
+        description: "'gtin:' + GTIN_14, or a PRODUCT_KEY."
+        data_tests: [not_null, unique]
+      - name: GTIN_14
+        description: "GS1 GTIN-14 when the item has one."
+        data_tests:
+          - unique
+          - dbt_expectations.expect_column_values_to_match_regex:
+              arguments:
+                regex: '^[0-9]{14}$'
+      - name: MASTER_PRODUCT_NAME
+        description: "Surviving product name (NAME_SOURCE says from where)."
+        data_tests: [not_null]
+      - name: NAME_SOURCE
+        description: "upcdatabase, kroger or walmart."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['upcdatabase', 'kroger', 'walmart']
+      - name: BRAND_ID
+        description: "Surviving brand (Kroger's listing first)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_brand')
+                field: BRAND_ID
+      - name: BRAND_CONFLICT
+        description: "TRUE when the Kroger and Walmart listings resolve to different brands."
+      - name: CATEGORY_CONFLICT
+        description: "TRUE when both listings have a primary common category and they differ."
+      - name: RETAILER_COUNT
+        description: "1 or 2: how many retailers list the item."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2]
+                quote: false
+      - name: IS_AT_BOTH_RETAILERS
+        description: "TRUE for shared products (RETAILER_COUNT = 2): the only like-for-like cross-retailer comparison."
+      - name: KROGER_PRODUCT_KEY
+        description: "The Kroger listing's PRODUCT_KEY, if any."
+      - name: WALMART_PRODUCT_KEY
+        description: "The Walmart listing's PRODUCT_KEY, if any."
+
+  - name: md_review_brands
+    description: "Master data stewardship queue: uncurated brands, largest and cross-retailer first. Curate via seeds/brand_master.csv or seeds/brand_alias.csv."
+
+  - name: md_review_categories
+    description: "Master data stewardship queue: retailer category labels missing from retailer_category_crosswalk.csv."
+
+  - name: md_review_product_conflicts
+    description: "Master data stewardship queue: shared products whose Kroger and Walmart listings disagree on brand or category."
 
   - name: fct_price_weekly
     description: >
@@ -284,12 +439,15 @@ models:
 
   - name: fct_cross_retailer_price_comparison
     description: >
-      One row per product carried by both retailers (identical UPC): Walmart
+      One row per product carried by both retailers (identical GTIN): Walmart
       price vs Kroger's lowest current store price (named) and median across
       stores. The only like-for-like cross-retailer comparison.
     columns:
+      - name: GTIN_14
+        description: "Shared GS1 GTIN-14, the key (join to dim_product_master via 'gtin:' + GTIN_14)."
+        data_tests: [not_null, unique]
       - name: UPC_A
-        description: "Shared 12-digit UPC-A."
+        description: "The same GTIN as a 12-digit UPC-A."
         data_tests: [not_null, unique]
       - name: PRODUCT_NAME
         description: "Product name including package size (Walmart's name, which carries the size; else Kroger's description plus its size). Always show it with the size — similar names can be different sizes."

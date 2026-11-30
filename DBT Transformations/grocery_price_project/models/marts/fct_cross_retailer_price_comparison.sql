@@ -5,7 +5,8 @@
     refresh_mode='FULL'
 ) }}
 
--- One row per Shared Product (identical UPC at both retailers): Walmart's
+-- One row per Shared Product (identical GTIN at both retailers; GTIN_14 is
+-- the key, UPC_A its 12-digit form): Walmart's
 -- current price vs Kroger's, where "Kroger's price" is the owner's chosen
 -- basis — the LOWEST current price across Kroger stores (with the store
 -- named) and the MEDIAN across stores. Only prices from each retailer's
@@ -57,6 +58,7 @@ walmart as (
 compared as (
 
     select
+        u.GTIN_14,
         u.UPC_A,
         u.KROGER_PRODUCT_ID,
         u.WALMART_ITEM_ID,
