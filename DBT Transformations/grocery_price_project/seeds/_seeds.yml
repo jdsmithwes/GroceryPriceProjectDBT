@@ -143,7 +143,9 @@ seeds:
       label) and STORE_BRAND_TIER groups them. Seeded 2026-11-30 from the
       brands sold at both retailers, the brands the catalogs spell several
       ways, and the former private_label_brands seed; 'Walmart Private Label'
-      is the owner's name for Walmart's 'Generic' brand label. Brands not
+      is the owner's name for Walmart's 'Generic' brand label. PARENT_BRAND_ID
+      (phase 2) links a sub-brand to its parent; the top of the chain is the
+      brand family dim_brand exposes. Brands not
       listed here still exist in dim_brand with CURATION_STATUS 'auto'; see
       md_review_brands for the ones worth curating next.
     config:
@@ -152,12 +154,22 @@ seeds:
         BRAND_NAME: varchar
         OWNER_RETAILER: varchar
         STORE_BRAND_TIER: varchar
+        PARENT_BRAND_ID: varchar
         NOTE: varchar
     columns:
       - name: BRAND_ID
         data_tests: [not_null, unique]
       - name: BRAND_NAME
         data_tests: [not_null, unique]
+      - name: PARENT_BRAND_ID
+        description: "Brand this one belongs to (Diet Coke -> Coca-Cola, Light & Fit -> Dannon, Simple Truth Organic -> Simple Truth). Blank for a top-level brand. Two levels at most; the top of the chain is the brand family."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('brand_master')
+                field: BRAND_ID
+              config:
+                where: "nullif(trim(PARENT_BRAND_ID), '') is not null"
       - name: OWNER_RETAILER
         description: "Retailer that owns the label, blank for national brands."
         data_tests:

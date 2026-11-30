@@ -86,6 +86,18 @@ data, not a brand. The former `private_label_brands` seed is merged into
 | `PRIMARY_COMMON_CATEGORY` | Kroger → Walmart; `CATEGORY_CONFLICT` when both exist and differ |
 | `PACKAGE_QUANTITY`, `UNIT_BASIS` | the listing with `PARSE_CONFIDENCE = 'high'`, Kroger first; else Kroger, else Walmart (`SIZE_SOURCE_PRODUCT_KEY`) |
 
+### Brand hierarchy (phase 2)
+
+`brand_master.PARENT_BRAND_ID` links a sub-brand to its parent (Diet Coke →
+Coca-Cola, Light & Fit → Dannon, Simple Truth Organic → Simple Truth); two
+levels at most. `dim_brand` exposes `PARENT_BRAND_ID`, `PARENT_BRAND_NAME`,
+`BRAND_FAMILY_ID` and `BRAND_FAMILY_NAME` (the top of the chain, the brand
+itself when it has no parent), and `dim_product` carries `BRAND_FAMILY`. The
+golden record's `BRAND_CONFLICT` is a disagreement between **families**;
+`IS_SUB_BRAND_DIFFERENCE` marks same family, different sub-brand, which is
+information, not a conflict. Compare a brand across retailers by family when
+one retailer lists the parent and the other the sub-brand.
+
 ## Quality rules
 
 All are dbt tests and run with every sandbox build and in CI.
@@ -99,10 +111,28 @@ All are dbt tests and run with every sandbox build and in CI.
 | Category | every crosswalk `COMMON_CATEGORY` exists in `common_category`; `CROSSWALK_STATUS` never `unmapped` (warn). |
 | Reference seeds | primary key unique and not null; enumerations (`PRICE_SCOPE`, `MEASURE_TYPE`) closed. |
 
+## History
+
+`GROCERY_MARTS.MASTER_DATA_HISTORY` keeps a type-2 history of the three
+golden records (product, brand, store): one open row per record and a closed
+row for every earlier version, with the governed attributes as a VARIANT.
+`SP_SNAPSHOT_MASTER_DATA()` (`Snowflake Scripts/Master Data/01_master_data_history.sql`)
+runs weekly from the Sunday task after the product refresh and after any seed
+change by hand; a run with no changes writes nothing. `V_MASTER_DATA_CHANGES`
+lists each change with the keys that differed. Volatile values (listing
+counts, collection timestamps) are not part of the record.
+
 ## Stewardship
 
-Three views in `GROCERY_MARTS` are the review queue. Check them monthly, or
-when the Sunday ops digest mentions master data.
+Three views in `GROCERY_MARTS` are the review queue. Since phase 2 the ops
+layer watches them: checks `md_brands_uncurated` (warn at 5 uncurated brands
+with 10+ listings), `md_categories_unmapped` (warn at 1) and
+`md_product_conflicts` (warn at 200) run with the daily quality sensors
+(`Snowflake Scripts/Ops/09_master_data_sensors.sql`), with runbook entries
+`md_brands`, `md_categories`, `md_conflicts` naming the seed to edit. The
+quality and improvement agents may file a `seed_row` proposal carrying the
+exact CSV line; approving it records the decision, the row still goes in
+through a PR.
 
 | View | Shows | Fix |
 |---|---|---|
@@ -130,10 +160,16 @@ category labels were mapped or excluded. Left in the queue on purpose:
   pasta sauce and steak sauce). A crosswalk edit would fix some and break
   others; the fix is a product-type-based category.
 
-## Phase 2 candidates
+## Phase 2 (built 2026-11-30)
 
-Parent-brand hierarchy on `dim_brand`; product-type-based common category for
-Walmart; fuzzy matching of products without a GTIN (name, brand, size);
+Brand hierarchy, master data history and the stewardship sensors above.
+Match candidates for the 538 Walmart listings without a GTIN were dropped:
+only 8 of them carry both a brand and a parsed package size, so there is
+nothing reliable to match on; they stay single-retailer items.
+
+## Phase 3 candidates
+
+Product-type-based common category for Walmart; fuzzy matching of products without a GTIN (name, brand, size);
 slowly-changing history for products and stores; ops sensors on the review
 queues and agent-proposed aliases via `OPS_PROPOSAL`; `contract: enforced` on
 the master models; Walmart store-level identity if store pricing is ever

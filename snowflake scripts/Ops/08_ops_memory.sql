@@ -55,9 +55,9 @@ CREATE TABLE IF NOT EXISTS GROCERYDBTPROJECT.GROCERY_OPS.OPS_AGENT_MEMORY (
 
 CREATE TABLE IF NOT EXISTS GROCERYDBTPROJECT.GROCERY_OPS.OPS_PROPOSAL (
     PROPOSAL_ID  VARCHAR DEFAULT UUID_STRING() PRIMARY KEY,
-    KIND         VARCHAR NOT NULL COMMENT 'check_threshold | check_suppress | check_disable | runbook_draft',
+    KIND         VARCHAR NOT NULL COMMENT 'check_threshold | check_suppress | check_disable | runbook_draft | seed_row',
     TARGET       VARCHAR NOT NULL COMMENT 'OPS_CHECK.CHECK_NAME or runbook TOPIC',
-    PAYLOAD      VARIANT COMMENT 'check_*: {warn, crit, suppress_hours, enabled, subject}; runbook_draft: {symptom, known_cause, fix}',
+    PAYLOAD      VARIANT COMMENT 'check_*: {warn, crit, suppress_hours, enabled, subject}; runbook_draft: {symptom, known_cause, fix}; seed_row: {row} = one CSV line for the master data seed named in TARGET (applied by a git PR, never here)',
     RATIONALE    VARCHAR,
     STATUS       VARCHAR DEFAULT 'proposed' COMMENT 'proposed | applied | rejected',
     CREATED_BY   VARCHAR COMMENT 'agent name or auto',
@@ -161,14 +161,17 @@ BEGIN
 
         -- proposals: never applied here; one open proposal per (kind, target)
         INSERT INTO GROCERYDBTPROJECT.GROCERY_OPS.OPS_PROPOSAL (KIND, TARGET, PAYLOAD, RATIONALE, CREATED_BY, RUN_ID)
-        SELECT p.value:kind::STRING, COALESCE(p.value:check::STRING, p.value:topic::STRING),
+        SELECT p.value:kind::STRING, COALESCE(p.value:check::STRING, p.value:topic::STRING, p.value:seed::STRING),
                OBJECT_DELETE(p.value, 'kind', 'why'), LEFT(p.value:why::STRING, 1000), :AGENT_NAME, :RUN_ID
         FROM TABLE(FLATTEN(INPUT => :js:proposals)) p
-        WHERE p.value:kind::STRING IN ('check_threshold', 'check_suppress', 'check_disable', 'runbook_draft')
-          AND COALESCE(p.value:check::STRING, p.value:topic::STRING) IS NOT NULL
+        WHERE p.value:kind::STRING IN ('check_threshold', 'check_suppress', 'check_disable', 'runbook_draft', 'seed_row')
+          AND COALESCE(p.value:check::STRING, p.value:topic::STRING, p.value:seed::STRING) IS NOT NULL
+          AND (p.value:kind::STRING <> 'seed_row'
+               OR (p.value:seed::STRING IN ('brand_alias', 'brand_master', 'retailer_category_crosswalk') AND p.value:row::STRING IS NOT NULL))
           AND NOT EXISTS (SELECT 1 FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_PROPOSAL x
                            WHERE x.STATUS = 'proposed' AND x.KIND = p.value:kind::STRING
-                             AND x.TARGET = COALESCE(p.value:check::STRING, p.value:topic::STRING))
+                             AND x.TARGET = COALESCE(p.value:check::STRING, p.value:topic::STRING, p.value:seed::STRING)
+                             AND (x.KIND <> 'seed_row' OR x.PAYLOAD:row::STRING = p.value:row::STRING))
         LIMIT 5;
         n_props := SQLROWCOUNT;
     END IF;
@@ -322,6 +325,11 @@ BEGIN
             INSERT INTO GROCERYDBTPROJECT.GROCERY_OPS.OPS_RUNBOOK (TOPIC, SYMPTOM, KNOWN_CAUSE, FIX, ACTION_NAME, SOURCE_DOC)
             SELECT :p:TARGET::STRING, :p:PAYLOAD:symptom::STRING, :p:PAYLOAD:known_cause::STRING, :p:PAYLOAD:fix::STRING, 'human', 'proposal ' || :PROPOSAL_ID || ' approved ' || CURRENT_DATE();
             applied := OBJECT_CONSTRUCT('runbook_topic', :p:TARGET::STRING);
+        WHEN 'seed_row' THEN
+            -- master data seeds live in git: approval records the decision; the
+            -- owner pastes PAYLOAD.row into seeds/<TARGET>.csv and opens a PR
+            applied := OBJECT_CONSTRUCT('seed', :p:TARGET::STRING, 'row', :p:PAYLOAD:row::STRING,
+                                        'next_step', 'add the row to DBT Transformations/grocery_price_project/seeds/' || :p:TARGET::STRING || '.csv and build it (sandbox, then prod)');
         ELSE
             RETURN OBJECT_CONSTRUCT('error', 'unknown proposal kind ' || :p:KIND::STRING);
     END CASE;

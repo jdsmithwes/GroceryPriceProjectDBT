@@ -279,6 +279,10 @@ BEGIN
     -- labels reach dim_product and the search table
     CALL GROCERYDBTPROJECT.GROCERY_ML.SP_LABEL_PRODUCT_TYPES('llama3.1-70b', 2000, 5);
     ALTER DYNAMIC TABLE GROCERYDBTPROJECT.GROCERY_MARTS.DBT_DIM_PRODUCT REFRESH;
+    -- master data history (Snowflake Scripts/Master Data/01_master_data_history.sql):
+    -- refresh the golden record, then record what changed this week
+    ALTER DYNAMIC TABLE GROCERYDBTPROJECT.GROCERY_MARTS.DBT_DIM_PRODUCT_MASTER REFRESH;
+    CALL GROCERYDBTPROJECT.GROCERY_MARTS.SP_SNAPSHOT_MASTER_DATA();
     INSERT OVERWRITE INTO GROCERYDBTPROJECT.GROCERY_SEMANTIC.PRODUCT_SEARCH_SOURCE
     SELECT * FROM GROCERYDBTPROJECT.GROCERY_SEMANTIC.DBT_SEARCH_PRODUCT_INDEX;
     -- price watches (06_state_layer.sql): raise alerts on the new week's prices

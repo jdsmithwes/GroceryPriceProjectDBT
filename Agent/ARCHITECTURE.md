@@ -178,8 +178,11 @@ a 2-credit monitor. Its rule: **sensors decide, agents explain, humans act.**
   item); brands have one canonical name through `brand_master` /
   `brand_alias` seeds and `dim_brand`; retailer, common category and unit
   basis are reference seeds that the marts test against. Three
-  `md_review_*` views are the stewardship queue. No MDM product and no new
-  warehouse: two small dynamic tables on the existing mart cycle.
+  `md_review_*` views are the stewardship queue, watched since phase 2 by
+  three ops sensors (`09_master_data_sensors.sql`); brands carry a parent /
+  family hierarchy; `MASTER_DATA_HISTORY` keeps type-2 history of the golden
+  records from the Sunday task. No MDM product and no new warehouse: two
+  small dynamic tables on the existing mart cycle.
 
 This is the Snowflake answer to "who runs the agents": the same platform
 that holds the data runs the sensors, the models and the audit trail, with

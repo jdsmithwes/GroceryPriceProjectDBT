@@ -1,559 +1,571 @@
-BRAND_ID,BRAND_NAME,OWNER_RETAILER,STORE_BRAND_TIER,NOTE
-ABOUND,Abound,kroger,pet,store brand
-BAKERYFRESH,Bakery Fresh,kroger,bakery,store brand
-BAKERYFRESHGOODNESS,Bakery Fresh Goodness,kroger,bakery,store brand
-BIGK,Big K,kroger,value,store brand
-COMFORTS,Comforts,kroger,baby,store brand
-EVERYDAYLIVING,Everyday Living,kroger,household,store brand
-HDDESIGNS,HD Designs,kroger,household,store brand
-HERITAGEFARM,Heritage Farm,kroger,value,store brand
-HOMECHEF,Home Chef,kroger,meal_kit,store brand
-KROGER,Kroger,kroger,core,store brand
-KROGERCARBMASTER,Kroger Carbmaster,kroger,core,store brand
-KROGERMERCADO,Kroger Mercado,kroger,core,store brand
-MURRAYS,Murray's,kroger,premium,store brand
-PETPRIDE,Pet Pride,kroger,pet,store brand
-PRIVATESELECTION,Private Selection,kroger,premium,store brand
-SIMPLETRUTH,Simple Truth,kroger,natural,store brand
-SIMPLETRUTHORGANIC,Simple Truth Organic,kroger,organic,store brand
-SMARTWAY,Smart Way,kroger,value,store brand
-EQUATE,Equate,walmart,health,store brand
-FRESHNESSGUARANTEED,Freshness Guaranteed,walmart,bakery,store brand
-GEORGE,George,walmart,apparel,store brand
-GREATVALUE,Great Value,walmart,core,store brand
-MARKETSIDE,Marketside,walmart,fresh,store brand
-NOBOUNDARIES,No Boundaries,walmart,apparel,store brand
-SAMSCHOICE,Sam's Choice,walmart,premium,store brand
-WALMART,Walmart,walmart,core,store brand
-WALMARTPRIVATELABEL,Walmart Private Label,walmart,core,owner decision 2026-11-30: Walmart's 'Generic' brand label is its unbranded private label; mapped here via brand_alias
-24MANTRA,24 Mantra,,,curated 2026-11-30 from md_review_brands (7 products)
-5HOURENERGY,5-Hour Energy,,,curated 2026-11-30 from md_review_brands (10 products)
-7UP,7UP,,,sold at both retailers
-RATIO,:ratio,,,curated 2026-11-30 from md_review_brands (7 products)
-AWSODA,A&W,,,curated 2026-11-30 from md_review_brands (14 products)
-ACCENT,Ac'cent,,,sold at both retailers; 2 spellings in the catalogs
-ACEBAKERY,ACE Bakery,,,curated 2026-11-30 from md_review_brands (8 products)
-ACTIVIA,Activia,,,sold at both retailers
-ALANINU,Alani Nu,,,curated 2026-11-30 from md_review_brands (28 products)
-ALEXIA,Alexia,,,curated 2026-11-30 from md_review_brands (7 products)
-ALL,All,,,curated 2026-11-30 from md_review_brands (12 products)
-ALLENS,Allens,,,alias target: 'The Allens' folds into it
-ALMONDBREEZE,Almond Breeze,,,curated 2026-11-30 from md_review_brands (13 products)
-AMERICANBEAUTY,American Beauty,,,curated 2026-11-30 from md_review_brands (22 products)
-AMYS,Amy's,,,curated 2026-11-30 from md_review_brands (43 products)
-ANNIES,Annie's,,,sold at both retailers
-ARIZONA,AriZona,,,curated 2026-11-30 from md_review_brands (19 products)
-ARMHAMMER,Arm & Hammer,,,sold at both retailers; 2 spellings in the catalogs
-ARMOUR,Armour,,,sold at both retailers
-ARTESANO,Artesano,,,curated 2026-11-30 from md_review_brands (9 products)
-AUSSIE,Aussie,,,curated 2026-11-30 from md_review_brands (11 products)
-BGFOODS,B&G Foods,,,2 spellings in the catalogs
-BM,B&M,,,curated 2026-11-30 from md_review_brands (8 products)
-BABYRUTH,Baby Ruth,,,sold at both retailers
-BACKTONATURE,Back to Nature,,,sold at both retailers
-BAI,Bai,,,curated 2026-11-30 from md_review_brands (13 products)
-BAKERS,Baker's,,,sold at both retailers; 2 spellings in the catalogs
-BAKERSINN,Bakers Inn,,,2 spellings in the catalogs
-BANQUET,Banquet,,,sold at both retailers
-BANZA,Banza,,,curated 2026-11-30 from md_review_brands (12 products)
-BARS,Bar-S,,,sold at both retailers; 2 spellings in the catalogs
-BARILLA,Barilla,,,sold at both retailers
-BARQS,Barq's,,,sold at both retailers
-BEECHNUT,Beech-Nut,,,curated 2026-11-30 from md_review_brands (46 products)
-BELGIOIOSO,BelGioioso,,,sold at both retailers
-BENSORIGINAL,Ben's Original,,,curated 2026-11-30 from md_review_brands (28 products)
-BENEFUL,Beneful,,,curated 2026-11-30 from md_review_brands (20 products)
-BERTOLLI,Bertolli,,,sold at both retailers
-BESTFOODS,Best Foods,,,curated 2026-11-30 from md_review_brands (17 products)
-BETTYCROCKER,Betty Crocker,,,curated 2026-11-30 from md_review_brands (40 products)
-BIGELOW,Bigelow,,,alias target (brand conflict review 2026-11-30)
-BIRDSEYE,Birds Eye,,,curated 2026-11-30 from md_review_brands (35 products)
-BLACKRIFLECOFFEECOMPANY,Black Rifle Coffee Company,,,curated 2026-11-30 from md_review_brands (10 products)
-BLOOM,Bloom,,,curated 2026-11-30 from md_review_brands (17 products)
-BLUEBELL,Blue Bell,,,curated 2026-11-30 from md_review_brands (20 products)
-BLUEBONNET,Blue Bonnet,,,sold at both retailers
-BLUEBUFFALO,Blue Buffalo,,,curated 2026-11-30 from md_review_brands (41 products)
-BLUEDIAMOND,Blue Diamond,,,curated 2026-11-30 from md_review_brands (8 products)
-BOARSHEAD,Boar's Head,,,curated 2026-11-30 from md_review_brands (66 products)
-BOBSREDMILL,Bob's Red Mill,,,curated 2026-11-30 from md_review_brands (8 products)
-BOBOS,Bobo's,,,curated 2026-11-30 from md_review_brands (7 products)
-BOLTHOUSEFARMS,Bolthouse Farms,,,curated 2026-11-30 from md_review_brands (12 products)
-BOSTONMARKET,Boston Market,,,sold at both retailers
-BOUNTY,Bounty,,,curated 2026-11-30 from md_review_brands (12 products)
-BRAGG,Bragg,,,sold at both retailers
-BREYERS,Breyers,,,sold at both retailers
-BROOKS,Brooks,,,curated 2026-11-30 from md_review_brands (9 products)
-BRUCES,Bruce's,,,sold at both retailers
-BRUMMELBROWN,Brummel & Brown,,,sold at both retailers
-BUITONI,Buitoni,,,sold at both retailers
-BULDAK,Buldak,,,curated 2026-11-30 from md_review_brands (8 products)
-BUMBLEBEE,Bumble Bee,,,sold at both retailers
-BUSHSBEST,Bush's Best,,,curated 2026-11-30 from md_review_brands (30 products)
-BUTTERBALL,Butterball,,,sold at both retailers
-BUTTERFINGER,Butterfinger,,,sold at both retailers
-CH,C&H,,,sold at both retailers
-C4,C4,,,curated 2026-11-30 from md_review_brands (9 products)
-CADBURY,Cadbury,,,curated 2026-11-30 from md_review_brands (8 products)
-CALIFIAFARMS,Califia Farms,,,curated 2026-11-30 from md_review_brands (20 products)
-CALIFORNIAPIZZAKITCHEN,California Pizza Kitchen,,,curated 2026-11-30 from md_review_brands (18 products)
-CAMPBELLS,Campbell's,,,curated 2026-11-30 from md_review_brands (101 products)
-CANADADRY,Canada Dry,,,curated 2026-11-30 from md_review_brands (18 products)
-CAPNCRUNCH,Cap'n Crunch,,,curated 2026-11-30 from md_review_brands (10 products)
-CARBONE,Carbone,,,curated 2026-11-30 from md_review_brands (12 products)
-CARNATION,Carnation,,,sold at both retailers
-CASCADE,Cascade,,,curated 2026-11-30 from md_review_brands (13 products)
-CASCADIANFARMORGANIC,Cascadian Farm Organic,,,curated 2026-11-30 from md_review_brands (15 products)
-CATALINACRUNCH,Catalina Crunch,,,curated 2026-11-30 from md_review_brands (8 products)
-CELESTIALSEASONINGS,Celestial Seasonings,,,curated 2026-11-30 from md_review_brands (11 products)
-CELSIUS,Celsius,,,curated 2026-11-30 from md_review_brands (33 products)
-CEREBELLY,Cerebelly,,,curated 2026-11-30 from md_review_brands (11 products)
-CESAR,Cesar,,,curated 2026-11-30 from md_review_brands (40 products)
-CHEERIOS,Cheerios,,,curated 2026-11-30 from md_review_brands (21 products)
-CHEEZIT,Cheez-It,,,curated 2026-11-30 from md_review_brands (40 products)
-CHEX,Chex,,,curated 2026-11-30 from md_review_brands (8 products)
-CHICHIS,Chi-Chi's,,,sold at both retailers
-CHICKENOFTHESEA,Chicken of the Sea,,,curated 2026-11-30 from md_review_brands (18 products)
-CHIPSAHOY,Chips Ahoy!,,,sold at both retailers
-CHOBANI,Chobani,,,curated 2026-11-30 from md_review_brands (69 products)
-CHOMPS,Chomps,,,curated 2026-11-30 from md_review_brands (8 products)
-CINNAMONTOASTCRUNCH,Cinnamon Toast Crunch,,,curated 2026-11-30 from md_review_brands (8 products)
-CLAMATO,Clamato,,,sold at both retailers
-CLASSICO,Classico,,,curated 2026-11-30 from md_review_brands (13 products)
-CLIFZBAR,Clif Z Bar,,,curated 2026-11-30 from md_review_brands (23 products)
-CLOROX,Clorox,,,curated 2026-11-30 from md_review_brands (25 products)
-CLUB,Club,,,curated 2026-11-30 from md_review_brands (8 products)
-COCACOLA,Coca-Cola,,,sold at both retailers
-COFFEEMATE,Coffee mate,,,sold at both retailers
-COLGATE,Colgate,,,curated 2026-11-30 from md_review_brands (56 products)
-COLLEGEINN,College Inn,,,curated 2026-11-30 from md_review_brands (10 products)
-COLUMBUS,Columbus,,,curated 2026-11-30 from md_review_brands (8 products)
-COMMUNITYCOFFEE,Community Coffee,,,sold at both retailers
-CONTADINA,Contadina,,,curated 2026-11-30 from md_review_brands (20 products)
-COOKEDPERFECT,Cooked Perfect,,,curated 2026-11-30 from md_review_brands (7 products)
-CORKYS,Corky's,,,curated 2026-11-30 from md_review_brands (8 products)
-COUNTRYCROCK,Country Crock,,,sold at both retailers
-COUNTRYTIME,Country Time,,,sold at both retailers
-CREAMETTE,Creamette,,,curated 2026-11-30 from md_review_brands (35 products)
-CREST,Crest,,,curated 2026-11-30 from md_review_brands (80 products)
-CRUNCHPAK,Crunch Pak,,,curated 2026-11-30 from md_review_brands (9 products)
-CRYSTALLIGHT,Crystal Light,,,curated 2026-11-30 from md_review_brands (29 products)
-DANOSSEASONING,Dan-O's Seasoning,,,sold at both retailers
-DANIMALS,Danimals,,,sold at both retailers
-DANNON,Dannon,,,sold at both retailers
-DASANI,Dasani,,,sold at both retailers; 2 spellings in the catalogs
-DASHOFTHAT,Dash of That,,,curated 2026-11-30 from md_review_brands (10 products)
-DAVESKILLERBREAD,Dave's Killer Bread,,,curated 2026-11-30 from md_review_brands (24 products)
-DAWN,Dawn,,,curated 2026-11-30 from md_review_brands (38 products)
-DECECCO,De Cecco,,,curated 2026-11-30 from md_review_brands (20 products)
-DEATHWISHCOFFEE,Death Wish Coffee,,,curated 2026-11-30 from md_review_brands (7 products)
-DELMONTE,Del Monte,,,sold at both retailers
-DELALLO,DeLallo,,,curated 2026-11-30 from md_review_brands (10 products)
-DELIMEX,Delimex,,,sold at both retailers
-DELTA,Delta,,,2 spellings in the catalogs
-DIAL,Dial,,,curated 2026-11-30 from md_review_brands (29 products)
-DIETCOKE,Diet Coke,,,sold at both retailers
-DIGIORNO,DiGiorno,,,curated 2026-11-30 from md_review_brands (40 products)
-DINTYMOORE,Dinty Moore,,,sold at both retailers
-DISNEY,Disney,,,sold at both retailers
-DIXIECRYSTALS,Dixie Crystals,,,sold at both retailers
-DOLE,Dole,,,curated 2026-11-30 from md_review_brands (18 products)
-DOMINO,Domino,,,curated 2026-11-30 from md_review_brands (15 products)
-DORITOS,Doritos,,,curated 2026-11-30 from md_review_brands (29 products)
-DOVE,Dove,,,curated 2026-11-30 from md_review_brands (48 products)
-DOWNY,Downy,,,curated 2026-11-30 from md_review_brands (45 products)
-DRPEPPER,Dr Pepper,,,sold at both retailers; 2 spellings in the catalogs
-DRSQUATCH,Dr. Squatch,,,curated 2026-11-30 from md_review_brands (16 products)
-DUNCANHINES,Duncan Hines,,,curated 2026-11-30 from md_review_brands (12 products)
-DUNKIN,Dunkin',,,curated 2026-11-30 from md_review_brands (8 products)
-EARTHSBEST,Earth's Best,,,curated 2026-11-30 from md_review_brands (16 products)
-ECKRICH,Eckrich,,,sold at both retailers
-EDWARDS,Edwards,,,curated 2026-11-30 from md_review_brands (9 products)
-EGGBEATERS,Egg Beaters,,,sold at both retailers
-EIGHTOCLOCK,Eight O'Clock,,,sold at both retailers
-ENTENMANNS,Entenmann's,,,sold at both retailers
-EVOLUTIONFRESH,Evolution Fresh,,,curated 2026-11-30 from md_review_brands (12 products)
-FADEDGLORY,Faded Glory,,,curated 2026-11-30 from md_review_brands (14 products)
-FAGE,Fage,,,curated 2026-11-30 from md_review_brands (12 products)
-FANCYFEAST,Fancy Feast,,,curated 2026-11-30 from md_review_brands (70 products)
-FANTA,Fanta,,,sold at both retailers
-FARMANS,Farman's,,,curated 2026-11-30 from md_review_brands (12 products)
-FEVERTREE,Fever-Tree,,,curated 2026-11-30 from md_review_brands (14 products)
-FIBERONE,Fiber One,,,curated 2026-11-30 from md_review_brands (7 products)
-FIRESMOKESOCIETY,Fire & Smoke Society,,,curated 2026-11-30 from md_review_brands (7 products)
-FLEISCHMANNS,Fleischmann's,,,sold at both retailers
-FOLGERS,Folgers,,,curated 2026-11-30 from md_review_brands (16 products)
-FOODFORLIFE,Food for Life,,,curated 2026-11-30 from md_review_brands (9 products)
-FRESCA,Fresca,,,sold at both retailers
-FRESCHETTA,Freschetta,,,curated 2026-11-30 from md_review_brands (20 products)
-FRESHGOURMET,Fresh Gourmet,,,sold at both retailers
-FRESHLIKE,Freshlike,,,sold at both retailers
-FRESHPET,Freshpet,,,curated 2026-11-30 from md_review_brands (34 products)
-FRISKIES,Friskies,,,curated 2026-11-30 from md_review_brands (58 products)
-FRITOLAY,Frito-Lay,,,curated 2026-11-30 from md_review_brands (9 products)
-FRUITROLLUPS,Fruit Roll-Ups,,,curated 2026-11-30 from md_review_brands (7 products)
-FRUITYPEBBLES,Fruity Pebbles,,,curated 2026-11-30 from md_review_brands (7 products)
-FTD,FTD,,,curated 2026-11-30 from md_review_brands (198 products)
-GAIN,Gain,,,curated 2026-11-30 from md_review_brands (35 products)
-GARDEIN,Gardein,,,curated 2026-11-30 from md_review_brands (8 products)
-GARNIER,Garnier,,,curated 2026-11-30 from md_review_brands (8 products)
-GARNIERFRUCTIS,Garnier Fructis,,,curated 2026-11-30 from md_review_brands (11 products)
-GENERALFOODSINTERNATIONAL,General Foods International,,,curated 2026-11-30 from md_review_brands (10 products)
-GENERALMILLS,General Mills,,,curated 2026-11-30 from md_review_brands (7 products)
-GERBER,Gerber,,,sold at both retailers
-GEVALIA,Gevalia,,,sold at both retailers
-GHIRARDELLI,Ghirardelli,,,sold at both retailers
-GHOST,Ghost,,,curated 2026-11-30 from md_review_brands (10 products)
-GOLDPEAK,Gold Peak,,,curated 2026-11-30 from md_review_brands (18 products)
-GOLDENCRISP,Golden Crisp,,,sold at both retailers
-GOLDENFLAKE,Golden Flake,,,sold at both retailers
-GOLDFISH,Goldfish,,,sold at both retailers
-GOOD2GROW,Good 2 Grow,,,curated 2026-11-30 from md_review_brands (7 products)
-GOODNITES,GoodNites,,,curated 2026-11-30 from md_review_brands (10 products)
-GORTONS,Gorton's,,,curated 2026-11-30 from md_review_brands (12 products)
-GOYA,Goya,,,curated 2026-11-30 from md_review_brands (37 products)
-GRANDMAS,Grandma's,,,sold at both retailers
-GRAPENUTS,Grape-Nuts,,,sold at both retailers; 2 spellings in the catalogs
-GREATGRAINS,Great Grains,,,sold at both retailers
-GREENGIANT,Green Giant,,,curated 2026-11-30 from md_review_brands (8 products)
-GREENMOUNTAINCOFFEEROASTERS,Green Mountain Coffee Roasters,,,curated 2026-11-30 from md_review_brands (23 products)
-GTSLIVINGFOODS,GT's Living Foods,,,curated 2026-11-30 from md_review_brands (12 products)
-GUERRERO,Guerrero,,,curated 2026-11-30 from md_review_brands (19 products)
-HALOTOP,Halo Top,,,curated 2026-11-30 from md_review_brands (8 products)
-HAMBURGERHELPER,Hamburger Helper,,,sold at both retailers
-HAPPYBABY,Happy Baby,,,curated 2026-11-30 from md_review_brands (40 products)
-HAWAIIANPUNCH,Hawaiian Punch,,,sold at both retailers
-HEADSHOULDERS,Head & Shoulders,,,curated 2026-11-30 from md_review_brands (11 products)
-HEALTHYCHOICE,Healthy Choice,,,sold at both retailers
-HEINZ,Heinz,,,sold at both retailers
-HELLMANNS,Hellmann's,,,sold at both retailers
-HERBOX,Herb-Ox,,,sold at both retailers
-HERBALESSENCES,Herbal Essences,,,curated 2026-11-30 from md_review_brands (16 products)
-HERDEZ,Herdez,,,sold at both retailers
-HERSHEYS,Hershey's,,,sold at both retailers
-HIC,Hi-C,,,sold at both retailers
-HICKORYFARMS,Hickory Farms,,,curated 2026-11-30 from md_review_brands (30 products)
-HIDDENVALLEY,Hidden Valley,,,curated 2026-11-30 from md_review_brands (20 products)
-HILAND,Hiland,,,curated 2026-11-30 from md_review_brands (19 products)
-HILLSHIREFARM,Hillshire Farm,,,curated 2026-11-30 from md_review_brands (17 products)
-HINT,Hint,,,curated 2026-11-30 from md_review_brands (7 products)
-HOMEPRIDE,Homepride,,,2 spellings in the catalogs
-HONEST,Honest,,,curated 2026-11-30 from md_review_brands (7 products)
-HONEYBUNCHESOFOATS,Honey Bunches of Oats,,,sold at both retailers
-HONEYMAID,Honey Maid,,,sold at both retailers
-HONEYCOMB,Honeycomb,,,sold at both retailers; 2 spellings in the catalogs
-HORIZONORGANIC,Horizon Organic,,,curated 2026-11-30 from md_review_brands (27 products)
-HORMEL,Hormel,,,sold at both retailers
-HOSTESS,Hostess,,,sold at both retailers
-HUGGIES,Huggies,,,curated 2026-11-30 from md_review_brands (51 products)
-HUNTS,Hunt's,,,sold at both retailers
-HURSTS,Hurst's,,,sold at both retailers
-IMPERIAL,Imperial,,,sold at both retailers
-INTERNATIONALDELIGHT,International Delight,,,sold at both retailers
-JELLO,Jell-O,,,sold at both retailers
-JENNIEO,Jennie-O,,,sold at both retailers; 2 spellings in the catalogs
-JETPUFFED,Jet-Puffed,,,sold at both retailers
-JIF,Jif,,,curated 2026-11-30 from md_review_brands (25 products)
-JIMMYDEAN,Jimmy Dean,,,curated 2026-11-30 from md_review_brands (24 products)
-JOHNSONVILLE,Johnsonville,,,curated 2026-11-30 from md_review_brands (13 products)
-JONESDAIRYFARM,Jones Dairy Farm,,,sold at both retailers
-JONNYPOPS,JonnyPops,,,curated 2026-11-30 from md_review_brands (10 products)
-JUICYJUICE,Juicy Juice,,,sold at both retailers
-JUMEX,Jumex,,,curated 2026-11-30 from md_review_brands (9 products)
-JUSTBARE,Just Bare,,,curated 2026-11-30 from md_review_brands (9 products)
-JUSTINS,Justin's,,,curated 2026-11-30 from md_review_brands (7 products)
-KAUKAUNA,Kaukauna,,,sold at both retailers
-KEEBLER,Keebler,,,curated 2026-11-30 from md_review_brands (7 products)
-KENSSTEAKHOUSE,Ken's Steak House,,,curated 2026-11-30 from md_review_brands (14 products)
-KERRYGOLD,Kerrygold,,,curated 2026-11-30 from md_review_brands (12 products)
-KEVINSNATURALFOODS,Kevin's Natural Foods,,,curated 2026-11-30 from md_review_brands (7 products)
-KIND,KIND,,,curated 2026-11-30 from md_review_brands (8 products)
-KINDERS,Kinder's,,,curated 2026-11-30 from md_review_brands (29 products)
-KINGARTHURBAKINGCOMPANY,King Arthur Baking Company,,,curated 2026-11-30 from md_review_brands (8 products)
-KINGOSCAR,King Oscar,,,sold at both retailers
-KINGSHAWAIIAN,King's Hawaiian,,,curated 2026-11-30 from md_review_brands (11 products)
-KITKAT,Kit Kat,,,curated 2026-11-30 from md_review_brands (7 products)
-KNORR,Knorr,,,sold at both retailers
-KNUDSEN,Knudsen,,,curated 2026-11-30 from md_review_brands (9 products)
-KODIAK,Kodiak,,,curated 2026-11-30 from md_review_brands (21 products)
-KOOLAID,Kool-Aid,,,sold at both retailers
-KRAFT,Kraft,,,sold at both retailers
-KRUSTEAZ,Krusteaz,,,curated 2026-11-30 from md_review_brands (7 products)
-KUNERS,Kuner's,,,curated 2026-11-30 from md_review_brands (12 products)
-LOREALPARIS,L'Oréal Paris,,,curated 2026-11-30 from md_review_brands (27 products)
-LABREABAKERY,La Brea Bakery,,,curated 2026-11-30 from md_review_brands (21 products)
-LABURRITA,La Burrita,,,sold at both retailers
-LACHOY,La Choy,,,sold at both retailers
-LAPREFERIDA,La Preferida,,,curated 2026-11-30 from md_review_brands (16 products)
-LACTAID,Lactaid,,,curated 2026-11-30 from md_review_brands (11 products)
-LANDOFROST,Land O' Frost,,,curated 2026-11-30 from md_review_brands (11 products)
-LANDOLAKES,Land O' Lakes,,,sold at both retailers; 3 spellings in the catalogs
-LAWRYS,Lawry's,,,sold at both retailers
-LAYS,Lay's,,,curated 2026-11-30 from md_review_brands (39 products)
-LEANCUISINE,Lean Cuisine,,,sold at both retailers
-LIBBYS,Libby's,,,sold at both retailers
-LIBMAN,Libman,,,curated 2026-11-30 from md_review_brands (15 products)
-LIFEWAY,Lifeway,,,curated 2026-11-30 from md_review_brands (9 products)
-LIGHTNFLUFFY,Light 'n Fluffy,,,sold at both retailers
-LIGHTFIT,Light + Fit,,,sold at both retailers; 2 spellings in the catalogs
-LINDT,Lindt,,,sold at both retailers
-LIPTON,Lipton,,,curated 2026-11-30 from md_review_brands (25 products)
-LIQUIDDEATH,Liquid Death,,,curated 2026-11-30 from md_review_brands (17 products)
-LITTLEDEBBIE,Little Debbie,,,sold at both retailers
-LLOYDS,Lloyd's,,,sold at both retailers
-LOUANA,LouAna,,,2 spellings in the catalogs
-LOUISIANA,Louisiana,,,alias target (brand conflict review 2026-11-30)
-LUCKYLEAF,Lucky Leaf,,,sold at both retailers
-LUNCHABLES,Lunchables,,,curated 2026-11-30 from md_review_brands (14 products)
-LUNDBERGFAMILYFARMS,Lundberg Family Farms,,,curated 2026-11-30 from md_review_brands (7 products)
-LUVS,Luvs,,,curated 2026-11-30 from md_review_brands (10 products)
-LUZIANNE,Luzianne,,,curated 2026-11-30 from md_review_brands (9 products)
-LYSOL,Lysol,,,curated 2026-11-30 from md_review_brands (28 products)
-MMS,M&M's,,,curated 2026-11-30 from md_review_brands (31 products)
-MADEGOOD,MadeGood,,,curated 2026-11-30 from md_review_brands (9 products)
-MAGICSPOON,Magic Spoon,,,curated 2026-11-30 from md_review_brands (9 products)
-MAHATMA,Mahatma,,,sold at both retailers
-MAIZENA,Maizena,,,sold at both retailers
-MALTOMEAL,Malt-O-Meal,,,sold at both retailers
-MANWICH,Manwich,,,sold at both retailers
-MARIECALLENDERS,Marie Callender's,,,curated 2026-11-30 from md_review_brands (24 products)
-MARIES,Marie's,,,4 spellings in the catalogs
-MARTHAWHITE,Martha White,,,sold at both retailers
-MARUCHAN,Maruchan,,,sold at both retailers
-MASECA,Maseca,,,sold at both retailers; 2 spellings in the catalogs
-MAXWELLHOUSE,Maxwell House,,,sold at both retailers
-MCCORMICK,McCormick,,,sold at both retailers
-MELITTA,Melitta,,,sold at both retailers
-MELLOYELLO,Mello Yello,,,sold at both retailers
-METHOD,Method,,,curated 2026-11-30 from md_review_brands (16 products)
-MILOS,Milo's,,,curated 2026-11-30 from md_review_brands (7 products)
-MINUTE,Minute,,,curated 2026-11-30 from md_review_brands (16 products)
-MINUTEMAID,Minute Maid,,,sold at both retailers
-MIO,Mio,,,curated 2026-11-30 from md_review_brands (7 products)
-MOMSBEST,Mom's Best,,,sold at both retailers
-MONSTER,Monster,,,curated 2026-11-30 from md_review_brands (56 products)
-MOTTS,Mott's,,,sold at both retailers
-MOUNTAINDEW,Mountain Dew,,,curated 2026-11-30 from md_review_brands (30 products)
-MRCLEAN,Mr. Clean,,,curated 2026-11-30 from md_review_brands (16 products)
-MRSFIELDS,Mrs. Fields,,,curated 2026-11-30 from md_review_brands (29 products)
-MRSMEYERSCLEANDAY,Mrs. Meyer's Clean Day,,,curated 2026-11-30 from md_review_brands (28 products)
-MRSPAULS,Mrs. Paul's,,,curated 2026-11-30 from md_review_brands (7 products)
-MTOLIVE,Mt. Olive,,,alias target (brand conflict review 2026-11-30)
-MUG,Mug,,,curated 2026-11-30 from md_review_brands (8 products)
-MUSSELMANS,Musselman's,,,sold at both retailers
-NABISCO,Nabisco,,,sold at both retailers
-NALLEY,Nalley,,,curated 2026-11-30 from md_review_brands (11 products)
-NATIVE,Native,,,curated 2026-11-30 from md_review_brands (14 products)
-NATUREVALLEY,Nature Valley,,,curated 2026-11-30 from md_review_brands (31 products)
-NATURESBAKERY,Nature's Bakery,,,curated 2026-11-30 from md_review_brands (9 products)
-NATURESOWN,Nature's Own,,,curated 2026-11-30 from md_review_brands (17 products)
-NATURESPATHORGANIC,Nature's Path Organic,,,curated 2026-11-30 from md_review_brands (14 products)
-NATURESRECIPE,Nature's Recipe,,,curated 2026-11-30 from md_review_brands (7 products)
-NESCAFE,Nescafé,,,sold at both retailers; 2 spellings in the catalogs
-NESQUIK,Nesquik,,,sold at both retailers
-NESTLE,Nestle,,,sold at both retailers; 2 spellings in the catalogs
-NESTLETOLLHOUSE,Nestlé Toll House,,,sold at both retailers; 3 spellings in the catalogs
-NEWYORKBAKERY,New York Bakery,,,curated 2026-11-30 from md_review_brands (8 products)
-NEWTONS,Newtons,,,curated 2026-11-30 from md_review_brands (9 products)
-NICKS,Nick's,,,curated 2026-11-30 from md_review_brands (7 products)
-NILLA,Nilla,,,2 spellings in the catalogs
-NOYOLKS,No Yolks,,,sold at both retailers
-NONGSHIM,Nongshim,,,curated 2026-11-30 from md_review_brands (11 products)
-NOOSA,Noosa,,,curated 2026-11-30 from md_review_brands (12 products)
-NUTPODS,nutpods,,,curated 2026-11-30 from md_review_brands (8 products)
-NUTTERBUTTER,Nutter Butter,,,sold at both retailers
-OATLY,Oatly,,,curated 2026-11-30 from md_review_brands (8 products)
-OCEANSPRAY,Ocean Spray,,,sold at both retailers
-ODOMSTENNESSEEPRIDE,Odom's Tennessee Pride,,,sold at both retailers
-OGGI,Oggi,,,curated 2026-11-30 from md_review_brands (27 products)
-OGX,OGX,,,curated 2026-11-30 from md_review_brands (13 products)
-OIKOS,Oikos,,,curated 2026-11-30 from md_review_brands (24 products)
-OLDELPASO,Old El Paso,,,curated 2026-11-30 from md_review_brands (9 products)
-OLIPOP,Olipop,,,curated 2026-11-30 from md_review_brands (25 products)
-ONTHEHOUSE,On The House,,,curated 2026-11-30 from md_review_brands (8 products)
-ONCEUPONAFARM,Once Upon A Farm,,,curated 2026-11-30 from md_review_brands (15 products)
-OREO,Oreo,,,sold at both retailers; 2 spellings in the catalogs
-OROWEAT,Oroweat,,,curated 2026-11-30 from md_review_brands (13 products)
-ORVILLEREDENBACHERS,Orville Redenbacher's,,,sold at both retailers
-OSCARMAYER,Oscar Mayer,,,sold at both retailers
-OUIBYYOPLAIT,Oui By Yoplait,,,curated 2026-11-30 from md_review_brands (9 products)
-OXICLEAN,OxiClean,,,curated 2026-11-30 from md_review_brands (11 products)
-PACIFICFOODS,Pacific Foods,,,curated 2026-11-30 from md_review_brands (18 products)
-PAGODA,PAGODA,,,sold at both retailers
-PAMPERS,Pampers,,,curated 2026-11-30 from md_review_brands (60 products)
-PANERABREAD,Panera Bread,,,curated 2026-11-30 from md_review_brands (7 products)
-PANTENE,Pantene,,,curated 2026-11-30 from md_review_brands (21 products)
-PARKAY,Parkay,,,sold at both retailers
-PAYDAY,Payday,,,sold at both retailers; 2 spellings in the catalogs
-PEARLS,Pearls,,,curated 2026-11-30 from md_review_brands (11 products)
-PEDIGREE,Pedigree,,,curated 2026-11-30 from md_review_brands (26 products)
-PEETS,Peet's,,,curated 2026-11-30 from md_review_brands (12 products)
-PELOPONNESE,Peloponnese,,,sold at both retailers
-PEPPERIDGEFARM,Pepperidge Farm,,,sold at both retailers
-PEPSI,Pepsi,,,curated 2026-11-30 from md_review_brands (29 products)
-PERDUE,Perdue,,,curated 2026-11-30 from md_review_brands (30 products)
-PERSIL,Persil,,,curated 2026-11-30 from md_review_brands (12 products)
-PETERPIPERS,Peter Piper's,,,curated 2026-11-30 from md_review_brands (13 products)
-PILLSBURY,Pillsbury,,,curated 2026-11-30 from md_review_brands (35 products)
-PLANETOAT,Planet Oat,,,curated 2026-11-30 from md_review_brands (11 products)
-PLANTERS,Planters,,,2 spellings in the catalogs
-PLUMROSE,Plumrose,,,curated 2026-11-30 from md_review_brands (17 products)
-POLANER,Polaner,,,curated 2026-11-30 from md_review_brands (14 products)
-POMWONDERFUL,POM Wonderful,,,sold at both retailers
-POPCHIPS,popchips,,,sold at both retailers
-POPPI,poppi,,,curated 2026-11-30 from md_review_brands (29 products)
-POPWELL,Popwell,,,curated 2026-11-30 from md_review_brands (7 products)
-POST,Post,,,2 spellings in the catalogs
-POSTPETALFLOWERS,Post & Petal Flowers,,,curated 2026-11-30 from md_review_brands (146 products)
-PREGO,Prego,,,curated 2026-11-30 from md_review_brands (27 products)
-PREMIUM,Premium,,,sold at both retailers
-PRIMALKITCHEN,Primal Kitchen,,,curated 2026-11-30 from md_review_brands (18 products)
-PRINGLES,Pringles,,,curated 2026-11-30 from md_review_brands (17 products)
-PROGRESSO,Progresso,,,curated 2026-11-30 from md_review_brands (64 products)
-PROPEL,Propel,,,curated 2026-11-30 from md_review_brands (11 products)
-PULLUPS,Pull-Ups,,,curated 2026-11-30 from md_review_brands (18 products)
-PURELEAF,Pure Leaf,,,curated 2026-11-30 from md_review_brands (19 products)
-PURINA,Purina,,,curated 2026-11-30 from md_review_brands (32 products)
-PURINAONE,Purina ONE,,,curated 2026-11-30 from md_review_brands (16 products)
-QMIXERS,Q Mixers,,,curated 2026-11-30 from md_review_brands (10 products)
-QUAKER,Quaker,,,sold at both retailers
-QUEST,Quest,,,curated 2026-11-30 from md_review_brands (7 products)
-RWKNUDSEN,R.W. Knudsen,,,curated 2026-11-30 from md_review_brands (13 products)
-RAGU,Ragu,,,sold at both retailers; 2 spellings in the catalogs
-RAISINBRAN,Raisin Bran,,,sold at both retailers
-RANCHSTYLE,Ranch Style,,,sold at both retailers
-RAOS,Rao's,,,curated 2026-11-30 from md_review_brands (39 products)
-REALEMON,ReaLemon,,,sold at both retailers
-REBEL,Rebel,,,curated 2026-11-30 from md_review_brands (7 products)
-REDBARON,Red Baron,,,sold at both retailers
-REDGOLD,Red Gold,,,curated 2026-11-30 from md_review_brands (16 products)
-REDS,Red's,,,curated 2026-11-30 from md_review_brands (11 products)
-REESES,Reese's,,,curated 2026-11-30 from md_review_brands (41 products)
-REIGN,Reign,,,curated 2026-11-30 from md_review_brands (9 products)
-RESERS,Reser's,,,sold at both retailers
-RICEKRISPIESTREATS,Rice Krispies Treats,,,curated 2026-11-30 from md_review_brands (14 products)
-RICEARONI,Rice-A-Roni,,,curated 2026-11-30 from md_review_brands (10 products)
-RITZ,Ritz,,,sold at both retailers; 2 spellings in the catalogs
-RONCO,Ronco,,,curated 2026-11-30 from md_review_brands (11 products)
-RONZONI,Ronzoni,,,sold at both retailers
-ROSARITA,Rosarita,,,sold at both retailers
-RUFFLES,Ruffles,,,curated 2026-11-30 from md_review_brands (19 products)
-RUMMO,Rummo,,,curated 2026-11-30 from md_review_brands (9 products)
-SW,S&W,,,curated 2026-11-30 from md_review_brands (19 products)
-SAMBAZON,Sambazon,,,curated 2026-11-30 from md_review_brands (8 products)
-SANGIORGIO,San Giorgio,,,sold at both retailers
-SANDERSONFARMS,Sanderson Farms,,,curated 2026-11-30 from md_review_brands (16 products)
-SANTACRUZORGANIC,Santa Cruz Organic,,,curated 2026-11-30 from md_review_brands (7 products)
-SARALEE,Sara Lee,,,curated 2026-11-30 from md_review_brands (20 products)
-SARGENTO,Sargento,,,sold at both retailers
-SCHAR,Schar,,,curated 2026-11-30 from md_review_brands (7 products)
-SCHWEPPES,Schweppes,,,curated 2026-11-30 from md_review_brands (8 products)
-SCOTCHBRITE,Scotch-Brite,,,curated 2026-11-30 from md_review_brands (14 products)
-SEAPAK,SeaPak,,,curated 2026-11-30 from md_review_brands (7 products)
-SEATTLESBEST,Seattle's Best,,,alias target (brand conflict review 2026-11-30)
-SENECAFOODS,Seneca Foods,,,curated 2026-11-30 from md_review_brands (15 products)
-SENSEO,Senseo,,,curated 2026-11-30 from md_review_brands (7 products)
-SENSODYNE,Sensodyne,,,curated 2026-11-30 from md_review_brands (36 products)
-SERENITYKIDS,Serenity Kids,,,curated 2026-11-30 from md_review_brands (9 products)
-SEVENTHGENERATION,Seventh Generation,,,curated 2026-11-30 from md_review_brands (9 products)
-SHAKENBAKE,Shake 'N Bake,,,sold at both retailers
-SHEBA,Sheba,,,curated 2026-11-30 from md_review_brands (19 products)
-SIETE,Siete,,,curated 2026-11-30 from md_review_brands (17 products)
-SILK,Silk,,,sold at both retailers
-SIMPLEMILLS,Simple Mills,,,curated 2026-11-30 from md_review_brands (16 products)
-SIMPLY,Simply,,,curated 2026-11-30 from md_review_brands (18 products)
-SIMPLYASIA,Simply Asia,,,curated 2026-11-30 from md_review_brands (7 products)
-SKINNER,Skinner,,,curated 2026-11-30 from md_review_brands (22 products)
-SKIPPY,Skippy,,,sold at both retailers
-SMARTONES,Smart Ones,,,sold at both retailers; 2 spellings in the catalogs
-SMARTWATER,Smartwater,,,curated 2026-11-30 from md_review_brands (8 products)
-SMITHFIELD,Smithfield,,,curated 2026-11-30 from md_review_brands (19 products)
-SNACKPACK,Snack Pack,,,curated 2026-11-30 from md_review_brands (16 products)
-SNAPPLE,Snapple,,,curated 2026-11-30 from md_review_brands (14 products)
-SNICKERS,Snickers,,,curated 2026-11-30 from md_review_brands (10 products)
-SNYDERSOFHANOVER,Snyder's of Hanover,,,curated 2026-11-30 from md_review_brands (20 products)
-SODELICIOUS,So Delicious,,,curated 2026-11-30 from md_review_brands (26 products)
-SODASTREAM,SodaStream,,,curated 2026-11-30 from md_review_brands (7 products)
-SOFTSOAP,Softsoap,,,curated 2026-11-30 from md_review_brands (10 products)
-SOUTHBEACHLIVING,South Beach Living,,,curated 2026-11-30 from md_review_brands (21 products)
-SPAM,Spam,,,sold at both retailers; 2 spellings in the catalogs
-SPARKLINGICE,Sparkling Ice,,,curated 2026-11-30 from md_review_brands (17 products)
-SPECIALK,Special K,,,curated 2026-11-30 from md_review_brands (12 products)
-SPICEISLANDS,Spice Islands,,,curated 2026-11-30 from md_review_brands (39 products)
-SPICEWORLD,Spice World,,,curated 2026-11-30 from md_review_brands (8 products)
-SPRITE,Sprite,,,sold at both retailers
-SQUIRT,Squirt,,,sold at both retailers
-STAR,Star,,,sold at both retailers; 2 spellings in the catalogs
-STARBUCKS,Starbucks,,,sold at both retailers
-STARKIST,StarKist,,,curated 2026-11-30 from md_review_brands (16 products)
-STASH,Stash,,,sold at both retailers
-STEINFELDS,Steinfeld's,,,curated 2026-11-30 from md_review_brands (12 products)
-STONEWALLKITCHEN,Stonewall Kitchen,,,curated 2026-11-30 from md_review_brands (7 products)
-STONYFIELDORGANIC,Stonyfield Organic,,,curated 2026-11-30 from md_review_brands (9 products)
-STOVETOP,Stove Top,,,sold at both retailers
-SUAVE,Suave,,,curated 2026-11-30 from md_review_brands (15 products)
-SUAVITEL,Suavitel,,,curated 2026-11-30 from md_review_brands (7 products)
-SUCCESS,Success,,,sold at both retailers
-SUJA,Suja,,,curated 2026-11-30 from md_review_brands (7 products)
-SUNCHIPS,Sun Chips,,,2 spellings in the catalogs
-SUNVISTA,Sun Vista,,,sold at both retailers; 2 spellings in the catalogs
-SUNMAID,Sun-Maid,,,curated 2026-11-30 from md_review_brands (12 products)
-SUNBELTBAKERY,Sunbelt Bakery,,,curated 2026-11-30 from md_review_brands (8 products)
-SUNCRESTFARMS,Suncrest Farms,,,curated 2026-11-30 from md_review_brands (7 products)
-SWEETBABYRAYS,Sweet Baby Ray's,,,sold at both retailers
-SWIFFER,Swiffer,,,curated 2026-11-30 from md_review_brands (23 products)
-SWISSMISS,Swiss Miss,,,curated 2026-11-30 from md_review_brands (9 products)
-TACOBELL,Taco Bell,,,curated 2026-11-30 from md_review_brands (15 products)
-TAKIS,Takis,,,curated 2026-11-30 from md_review_brands (9 products)
-TALENTI,Talenti,,,curated 2026-11-30 from md_review_brands (11 products)
-TASSIMO,Tassimo,,,sold at both retailers
-TATTOOEDCHEF,Tattooed Chef,,,curated 2026-11-30 from md_review_brands (8 products)
-TAZO,Tazo,,,sold at both retailers; 2 spellings in the catalogs
-TEDDYGRAHAMS,Teddy Grahams,,,curated 2026-11-30 from md_review_brands (8 products)
-TETLEY,Tetley,,,sold at both retailers
-THEGREEKGODS,The Greek Gods,,,curated 2026-11-30 from md_review_brands (7 products)
-TIDE,Tide,,,curated 2026-11-30 from md_review_brands (69 products)
-TILLAMOOK,Tillamook,,,sold at both retailers
-TOMSOFMAINE,Tom's of Maine,,,curated 2026-11-30 from md_review_brands (11 products)
-TOMBSTONE,Tombstone,,,2 spellings in the catalogs
-TONYSPIZZA,Tony's Pizza,,,curated 2026-11-30 from md_review_brands (8 products)
-TOOGOODCO,Too Good & Co.,,,curated 2026-11-30 from md_review_brands (8 products)
-TOOTSIE,Tootsie,,,sold at both retailers
-TOOTSIEROLL,Tootsie Roll,,,sold at both retailers
-TOSTITOS,Tostitos,,,curated 2026-11-30 from md_review_brands (16 products)
-TOTINOS,Totino's,,,curated 2026-11-30 from md_review_brands (7 products)
-TRADITIONALMEDICINALS,Traditional Medicinals,,,curated 2026-11-30 from md_review_brands (23 products)
-TREEHUT,Tree Hut,,,curated 2026-11-30 from md_review_brands (13 products)
-TREETOP,Tree Top,,,sold at both retailers
-TRESEMME,TRESemmé,,,curated 2026-11-30 from md_review_brands (9 products)
-TRIDENT,Trident,,,curated 2026-11-30 from md_review_brands (14 products)
-TRIDENTSEAFOODS,Trident Seafoods,,,sold at both retailers
-TRISCUIT,Triscuit,,,sold at both retailers
-TROPICANA,Tropicana,,,curated 2026-11-30 from md_review_brands (8 products)
-TYSON,Tyson,,,curated 2026-11-30 from md_review_brands (43 products)
-V8,V8,,,curated 2026-11-30 from md_review_brands (19 products)
-VANLEEUWENICECREAM,Van Leeuwen Ice Cream,,,curated 2026-11-30 from md_review_brands (13 products)
-VEGALL,Veg-All,,,sold at both retailers
-VELVEETA,Velveeta,,,curated 2026-11-30 from md_review_brands (9 products)
-VIBRANTLIFE,Vibrant Life,,,curated 2026-11-30 from md_review_brands (12 products)
-VILOE,Viloe,,,curated 2026-11-30 from md_review_brands (7 products)
-VITACOCO,Vita Coco,,,curated 2026-11-30 from md_review_brands (18 products)
-VITALFARMS,Vital Farms,,,curated 2026-11-30 from md_review_brands (7 products)
-VITAMINWATER,Vitaminwater,,,curated 2026-11-30 from md_review_brands (18 products)
-WASA,Wasa,,,sold at both retailers
-WATERLOO,Waterloo,,,curated 2026-11-30 from md_review_brands (13 products)
-WEBER,Weber,,,sold at both retailers
-WEIGHTWATCHERS,Weight Watchers,,,curated 2026-11-30 from md_review_brands (8 products)
-WELCHS,Welch's,,,sold at both retailers
-WHEATTHINS,Wheat Thins,,,sold at both retailers
-WHITEHOUSE,White House,,,sold at both retailers
-WISHBONE,Wish-Bone,,,curated 2026-11-30 from md_review_brands (8 products)
-WONDER,Wonder,,,sold at both retailers
-YARNELLS,Yarnell's,,,curated 2026-11-30 from md_review_brands (8 products)
-YASSO,Yasso,,,curated 2026-11-30 from md_review_brands (13 products)
-YERBAMADRE,Yerba Madre,,,curated 2026-11-30 from md_review_brands (10 products)
-YOMAMASFOODS,Yo Mama's Foods,,,curated 2026-11-30 from md_review_brands (9 products)
-YOGI,Yogi,,,curated 2026-11-30 from md_review_brands (21 products)
-YOOHOO,Yoo-hoo,,,sold at both retailers; 2 spellings in the catalogs
-YOPLAIT,Yoplait,,,curated 2026-11-30 from md_review_brands (26 products)
-ZATARAINS,Zatarain's,,,sold at both retailers
-ZEVIA,Zevia,,,curated 2026-11-30 from md_review_brands (16 products)
+BRAND_ID,BRAND_NAME,OWNER_RETAILER,STORE_BRAND_TIER,PARENT_BRAND_ID,NOTE
+ABOUND,Abound,kroger,pet,,store brand
+BAKERYFRESH,Bakery Fresh,kroger,bakery,,store brand
+BAKERYFRESHGOODNESS,Bakery Fresh Goodness,kroger,bakery,BAKERYFRESH,store brand
+BIGK,Big K,kroger,value,,store brand
+COMFORTS,Comforts,kroger,baby,,store brand
+EVERYDAYLIVING,Everyday Living,kroger,household,,store brand
+HDDESIGNS,HD Designs,kroger,household,,store brand
+HERITAGEFARM,Heritage Farm,kroger,value,,store brand
+HOMECHEF,Home Chef,kroger,meal_kit,,store brand
+KROGER,Kroger,kroger,core,,store brand
+KROGERCARBMASTER,Kroger Carbmaster,kroger,core,KROGER,store brand
+KROGERMERCADO,Kroger Mercado,kroger,core,KROGER,store brand
+MURRAYS,Murray's,kroger,premium,,store brand
+PETPRIDE,Pet Pride,kroger,pet,,store brand
+PRIVATESELECTION,Private Selection,kroger,premium,,store brand
+SIMPLETRUTH,Simple Truth,kroger,natural,,store brand
+SIMPLETRUTHORGANIC,Simple Truth Organic,kroger,organic,SIMPLETRUTH,store brand
+SMARTWAY,Smart Way,kroger,value,,store brand
+EQUATE,Equate,walmart,health,,store brand
+FRESHNESSGUARANTEED,Freshness Guaranteed,walmart,bakery,,store brand
+GEORGE,George,walmart,apparel,,store brand
+GREATVALUE,Great Value,walmart,core,,store brand
+MARKETSIDE,Marketside,walmart,fresh,,store brand
+NOBOUNDARIES,No Boundaries,walmart,apparel,,store brand
+SAMSCHOICE,Sam's Choice,walmart,premium,,store brand
+WALMART,Walmart,walmart,core,,store brand
+WALMARTPRIVATELABEL,Walmart Private Label,walmart,core,,owner decision 2026-11-30: Walmart's 'Generic' brand label is its unbranded private label; mapped here via brand_alias
+24MANTRA,24 Mantra,,,,curated 2026-11-30 from md_review_brands (7 products)
+5HOURENERGY,5-Hour Energy,,,,curated 2026-11-30 from md_review_brands (10 products)
+7UP,7UP,,,,sold at both retailers
+RATIO,:ratio,,,,curated 2026-11-30 from md_review_brands (7 products)
+AWSODA,A&W,,,,curated 2026-11-30 from md_review_brands (14 products)
+ACCENT,Ac'cent,,,,sold at both retailers; 2 spellings in the catalogs
+ACEBAKERY,ACE Bakery,,,,curated 2026-11-30 from md_review_brands (8 products)
+ACTIVIA,Activia,,,,sold at both retailers
+ALANINU,Alani Nu,,,,curated 2026-11-30 from md_review_brands (28 products)
+ALEXIA,Alexia,,,,curated 2026-11-30 from md_review_brands (7 products)
+ALL,All,,,,curated 2026-11-30 from md_review_brands (12 products)
+ALLENS,Allens,,,,alias target: 'The Allens' folds into it
+ALMONDBREEZE,Almond Breeze,,,,curated 2026-11-30 from md_review_brands (13 products)
+AMERICANBEAUTY,American Beauty,,,,curated 2026-11-30 from md_review_brands (22 products)
+AMYS,Amy's,,,,curated 2026-11-30 from md_review_brands (43 products)
+ANNIES,Annie's,,,,sold at both retailers
+ARIZONA,AriZona,,,,curated 2026-11-30 from md_review_brands (19 products)
+ARMHAMMER,Arm & Hammer,,,,sold at both retailers; 2 spellings in the catalogs
+ARMOUR,Armour,,,,sold at both retailers
+ARTESANO,Artesano,,,,curated 2026-11-30 from md_review_brands (9 products)
+AUSSIE,Aussie,,,,curated 2026-11-30 from md_review_brands (11 products)
+BGFOODS,B&G Foods,,,,2 spellings in the catalogs
+BM,B&M,,,,curated 2026-11-30 from md_review_brands (8 products)
+BABYRUTH,Baby Ruth,,,,sold at both retailers
+BACKTONATURE,Back to Nature,,,,sold at both retailers
+BAI,Bai,,,,curated 2026-11-30 from md_review_brands (13 products)
+BAKERS,Baker's,,,,sold at both retailers; 2 spellings in the catalogs
+BAKERSINN,Bakers Inn,,,,2 spellings in the catalogs
+BANQUET,Banquet,,,,sold at both retailers
+BANZA,Banza,,,,curated 2026-11-30 from md_review_brands (12 products)
+BARS,Bar-S,,,,sold at both retailers; 2 spellings in the catalogs
+BARILLA,Barilla,,,,sold at both retailers
+BARQS,Barq's,,,,sold at both retailers
+BEECHNUT,Beech-Nut,,,,curated 2026-11-30 from md_review_brands (46 products)
+BELGIOIOSO,BelGioioso,,,,sold at both retailers
+BENSORIGINAL,Ben's Original,,,,curated 2026-11-30 from md_review_brands (28 products)
+BENEFUL,Beneful,,,,curated 2026-11-30 from md_review_brands (20 products)
+BERTOLLI,Bertolli,,,,sold at both retailers
+BESTFOODS,Best Foods,,,,curated 2026-11-30 from md_review_brands (17 products)
+BETTYCROCKER,Betty Crocker,,,,curated 2026-11-30 from md_review_brands (40 products)
+BIGELOW,Bigelow,,,,alias target (brand conflict review 2026-11-30)
+BIRDSEYE,Birds Eye,,,,curated 2026-11-30 from md_review_brands (35 products)
+BLACKLABEL,Black Label,,,HORMEL,brand hierarchy 2026-11-30
+BLACKRIFLECOFFEECOMPANY,Black Rifle Coffee Company,,,,curated 2026-11-30 from md_review_brands (10 products)
+BLOOM,Bloom,,,,curated 2026-11-30 from md_review_brands (17 products)
+BLUEBELL,Blue Bell,,,,curated 2026-11-30 from md_review_brands (20 products)
+BLUEBONNET,Blue Bonnet,,,,sold at both retailers
+BLUEBUFFALO,Blue Buffalo,,,,curated 2026-11-30 from md_review_brands (41 products)
+BLUEDIAMOND,Blue Diamond,,,,curated 2026-11-30 from md_review_brands (8 products)
+BOARSHEAD,Boar's Head,,,,curated 2026-11-30 from md_review_brands (66 products)
+BOBSREDMILL,Bob's Red Mill,,,,curated 2026-11-30 from md_review_brands (8 products)
+BOBOS,Bobo's,,,,curated 2026-11-30 from md_review_brands (7 products)
+BOLTHOUSEFARMS,Bolthouse Farms,,,,curated 2026-11-30 from md_review_brands (12 products)
+BOSTONMARKET,Boston Market,,,,sold at both retailers
+BOUNTY,Bounty,,,,curated 2026-11-30 from md_review_brands (12 products)
+BRAGG,Bragg,,,,sold at both retailers
+BREYERS,Breyers,,,,sold at both retailers
+BROOKS,Brooks,,,,curated 2026-11-30 from md_review_brands (9 products)
+BRUCES,Bruce's,,,,sold at both retailers
+BRUMMELBROWN,Brummel & Brown,,,,sold at both retailers
+BUITONI,Buitoni,,,,sold at both retailers
+BULDAK,Buldak,,,,curated 2026-11-30 from md_review_brands (8 products)
+BUMBLEBEE,Bumble Bee,,,,sold at both retailers
+BUSHSBEST,Bush's Best,,,,curated 2026-11-30 from md_review_brands (30 products)
+BUTTERBALL,Butterball,,,,sold at both retailers
+BUTTERFINGER,Butterfinger,,,,sold at both retailers
+CH,C&H,,,,sold at both retailers
+C4,C4,,,,curated 2026-11-30 from md_review_brands (9 products)
+CADBURY,Cadbury,,,,curated 2026-11-30 from md_review_brands (8 products)
+CALIFIAFARMS,Califia Farms,,,,curated 2026-11-30 from md_review_brands (20 products)
+CALIFORNIAPIZZAKITCHEN,California Pizza Kitchen,,,,curated 2026-11-30 from md_review_brands (18 products)
+CAMPBELLS,Campbell's,,,,curated 2026-11-30 from md_review_brands (101 products)
+CANADADRY,Canada Dry,,,,curated 2026-11-30 from md_review_brands (18 products)
+CAPNCRUNCH,Cap'n Crunch,,,,curated 2026-11-30 from md_review_brands (10 products)
+CARBONE,Carbone,,,,curated 2026-11-30 from md_review_brands (12 products)
+CARNATION,Carnation,,,NESTLE,sold at both retailers
+CASCADE,Cascade,,,,curated 2026-11-30 from md_review_brands (13 products)
+CASCADIANFARM,Cascadian Farm,,,,"brand hierarchy 2026-11-30 (family head, not itself in the catalogs)"
+CASCADIANFARMORGANIC,Cascadian Farm Organic,,,CASCADIANFARM,curated 2026-11-30 from md_review_brands (15 products)
+CATALINACRUNCH,Catalina Crunch,,,,curated 2026-11-30 from md_review_brands (8 products)
+CELESTIALSEASONINGS,Celestial Seasonings,,,,curated 2026-11-30 from md_review_brands (11 products)
+CELSIUS,Celsius,,,,curated 2026-11-30 from md_review_brands (33 products)
+CEREBELLY,Cerebelly,,,,curated 2026-11-30 from md_review_brands (11 products)
+CESAR,Cesar,,,,curated 2026-11-30 from md_review_brands (40 products)
+CHEERIOS,Cheerios,,,,curated 2026-11-30 from md_review_brands (21 products)
+CHEEZIT,Cheez-It,,,,curated 2026-11-30 from md_review_brands (40 products)
+CHEX,Chex,,,,curated 2026-11-30 from md_review_brands (8 products)
+CHICHIS,Chi-Chi's,,,,sold at both retailers
+CHICKENINABISKIT,Chicken in a Biskit,,,NABISCO,brand hierarchy 2026-11-30
+CHICKENOFTHESEA,Chicken of the Sea,,,,curated 2026-11-30 from md_review_brands (18 products)
+CHIPSAHOY,Chips Ahoy!,,,,sold at both retailers
+CHOBANI,Chobani,,,,curated 2026-11-30 from md_review_brands (69 products)
+CHOMPS,Chomps,,,,curated 2026-11-30 from md_review_brands (8 products)
+CINNAMONTOASTCRUNCH,Cinnamon Toast Crunch,,,,curated 2026-11-30 from md_review_brands (8 products)
+CLAMATO,Clamato,,,,sold at both retailers
+CLASSICO,Classico,,,,curated 2026-11-30 from md_review_brands (13 products)
+CLIFZBAR,Clif Z Bar,,,,curated 2026-11-30 from md_review_brands (23 products)
+CLOROX,Clorox,,,,curated 2026-11-30 from md_review_brands (25 products)
+CLUB,Club,,,,curated 2026-11-30 from md_review_brands (8 products)
+COCACOLA,Coca-Cola,,,,sold at both retailers
+COFFEEMATE,Coffee mate,,,,sold at both retailers
+COLGATE,Colgate,,,,curated 2026-11-30 from md_review_brands (56 products)
+COLLEGEINN,College Inn,,,,curated 2026-11-30 from md_review_brands (10 products)
+COLUMBUS,Columbus,,,,curated 2026-11-30 from md_review_brands (8 products)
+COMMUNITYCOFFEE,Community Coffee,,,,sold at both retailers
+COMPLEATS,COMPLEATS,,,HORMEL,brand hierarchy 2026-11-30
+CONAGRAFOODS,Conagra Foods,,,,brand hierarchy 2026-11-30
+CONTADINA,Contadina,,,,curated 2026-11-30 from md_review_brands (20 products)
+COOKEDPERFECT,Cooked Perfect,,,,curated 2026-11-30 from md_review_brands (7 products)
+CORKYS,Corky's,,,,curated 2026-11-30 from md_review_brands (8 products)
+COUNTRYCROCK,Country Crock,,,,sold at both retailers
+COUNTRYTIME,Country Time,,,,sold at both retailers
+CREAMETTE,Creamette,,,,curated 2026-11-30 from md_review_brands (35 products)
+CREST,Crest,,,,curated 2026-11-30 from md_review_brands (80 products)
+CRUNCHPAK,Crunch Pak,,,,curated 2026-11-30 from md_review_brands (9 products)
+CRYSTALLIGHT,Crystal Light,,,,curated 2026-11-30 from md_review_brands (29 products)
+DANOSSEASONING,Dan-O's Seasoning,,,,sold at both retailers
+DANIMALS,Danimals,,,,sold at both retailers
+DANNON,Dannon,,,,sold at both retailers
+DASANI,Dasani,,,,sold at both retailers; 2 spellings in the catalogs
+DASHOFTHAT,Dash of That,,,,curated 2026-11-30 from md_review_brands (10 products)
+DAVESKILLERBREAD,Dave's Killer Bread,,,,curated 2026-11-30 from md_review_brands (24 products)
+DAWN,Dawn,,,,curated 2026-11-30 from md_review_brands (38 products)
+DECECCO,De Cecco,,,,curated 2026-11-30 from md_review_brands (20 products)
+DEATHWISHCOFFEE,Death Wish Coffee,,,,curated 2026-11-30 from md_review_brands (7 products)
+DELMONTE,Del Monte,,,,sold at both retailers
+DELALLO,DeLallo,,,,curated 2026-11-30 from md_review_brands (10 products)
+DELIMEX,Delimex,,,,sold at both retailers
+DELTA,Delta,,,,2 spellings in the catalogs
+DIAL,Dial,,,,curated 2026-11-30 from md_review_brands (29 products)
+DIETCOKE,Diet Coke,,,COCACOLA,sold at both retailers
+DIGIORNO,DiGiorno,,,,curated 2026-11-30 from md_review_brands (40 products)
+DINTYMOORE,Dinty Moore,,,,sold at both retailers
+DISNEY,Disney,,,,sold at both retailers
+DIXIECRYSTALS,Dixie Crystals,,,,sold at both retailers
+DOLE,Dole,,,,curated 2026-11-30 from md_review_brands (18 products)
+DOMINO,Domino,,,,curated 2026-11-30 from md_review_brands (15 products)
+DORITOS,Doritos,,,,curated 2026-11-30 from md_review_brands (29 products)
+DOVE,Dove,,,,curated 2026-11-30 from md_review_brands (48 products)
+DOWNY,Downy,,,,curated 2026-11-30 from md_review_brands (45 products)
+DRPEPPER,Dr Pepper,,,,sold at both retailers; 2 spellings in the catalogs
+DRSQUATCH,Dr. Squatch,,,,curated 2026-11-30 from md_review_brands (16 products)
+DREAMWHIP,Dream Whip,,,KRAFT,brand hierarchy 2026-11-30
+DUNCANHINES,Duncan Hines,,,,curated 2026-11-30 from md_review_brands (12 products)
+DUNKIN,Dunkin',,,,curated 2026-11-30 from md_review_brands (8 products)
+EARTHSBEST,Earth's Best,,,,curated 2026-11-30 from md_review_brands (16 products)
+ECKRICH,Eckrich,,,,sold at both retailers
+EDWARDS,Edwards,,,,curated 2026-11-30 from md_review_brands (9 products)
+EGGBEATERS,Egg Beaters,,,,sold at both retailers
+EIGHTOCLOCK,Eight O'Clock,,,,sold at both retailers
+ENTENMANNS,Entenmann's,,,,sold at both retailers
+EVOLUTIONFRESH,Evolution Fresh,,,,curated 2026-11-30 from md_review_brands (12 products)
+FADEDGLORY,Faded Glory,,,,curated 2026-11-30 from md_review_brands (14 products)
+FAGE,Fage,,,,curated 2026-11-30 from md_review_brands (12 products)
+FANCYFEAST,Fancy Feast,,,,curated 2026-11-30 from md_review_brands (70 products)
+FANTA,Fanta,,,,sold at both retailers
+FARMANS,Farman's,,,,curated 2026-11-30 from md_review_brands (12 products)
+FEVERTREE,Fever-Tree,,,,curated 2026-11-30 from md_review_brands (14 products)
+FIBERONE,Fiber One,,,,curated 2026-11-30 from md_review_brands (7 products)
+FIRESMOKESOCIETY,Fire & Smoke Society,,,,curated 2026-11-30 from md_review_brands (7 products)
+FLEISCHMANNS,Fleischmann's,,,,sold at both retailers
+FOLGERS,Folgers,,,,curated 2026-11-30 from md_review_brands (16 products)
+FOODFORLIFE,Food for Life,,,,curated 2026-11-30 from md_review_brands (9 products)
+FRESCA,Fresca,,,,sold at both retailers
+FRESCHETTA,Freschetta,,,,curated 2026-11-30 from md_review_brands (20 products)
+FRESHGOURMET,Fresh Gourmet,,,,sold at both retailers
+FRESHLIKE,Freshlike,,,,sold at both retailers
+FRESHPET,Freshpet,,,,curated 2026-11-30 from md_review_brands (34 products)
+FRISKIES,Friskies,,,,curated 2026-11-30 from md_review_brands (58 products)
+FRITOLAY,Frito-Lay,,,,curated 2026-11-30 from md_review_brands (9 products)
+FRUITROLLUPS,Fruit Roll-Ups,,,,curated 2026-11-30 from md_review_brands (7 products)
+FRUITYPEBBLES,Fruity Pebbles,,,,curated 2026-11-30 from md_review_brands (7 products)
+FTD,FTD,,,,curated 2026-11-30 from md_review_brands (198 products)
+GAIN,Gain,,,,curated 2026-11-30 from md_review_brands (35 products)
+GARDEIN,Gardein,,,,curated 2026-11-30 from md_review_brands (8 products)
+GARNIER,Garnier,,,,curated 2026-11-30 from md_review_brands (8 products)
+GARNIERFRUCTIS,Garnier Fructis,,,,curated 2026-11-30 from md_review_brands (11 products)
+GENERALFOODSINTERNATIONAL,General Foods International,,,,curated 2026-11-30 from md_review_brands (10 products)
+GENERALMILLS,General Mills,,,,curated 2026-11-30 from md_review_brands (7 products)
+GERBER,Gerber,,,,sold at both retailers
+GEVALIA,Gevalia,,,,sold at both retailers
+GHIRARDELLI,Ghirardelli,,,,sold at both retailers
+GHOST,Ghost,,,,curated 2026-11-30 from md_review_brands (10 products)
+GOLDPEAK,Gold Peak,,,,curated 2026-11-30 from md_review_brands (18 products)
+GOLDENCRISP,Golden Crisp,,,,sold at both retailers
+GOLDENFLAKE,Golden Flake,,,,sold at both retailers
+GOLDFISH,Goldfish,,,,sold at both retailers
+GOOD2GROW,Good 2 Grow,,,,curated 2026-11-30 from md_review_brands (7 products)
+GOODNITES,GoodNites,,,,curated 2026-11-30 from md_review_brands (10 products)
+GORTONS,Gorton's,,,,curated 2026-11-30 from md_review_brands (12 products)
+GOYA,Goya,,,,curated 2026-11-30 from md_review_brands (37 products)
+GRANDMAS,Grandma's,,,,sold at both retailers
+GRAPENUTS,Grape-Nuts,,,,sold at both retailers; 2 spellings in the catalogs
+GREATGRAINS,Great Grains,,,,sold at both retailers
+GREENGIANT,Green Giant,,,,curated 2026-11-30 from md_review_brands (8 products)
+GREENMOUNTAINCOFFEEROASTERS,Green Mountain Coffee Roasters,,,,curated 2026-11-30 from md_review_brands (23 products)
+GTSLIVINGFOODS,GT's Living Foods,,,,curated 2026-11-30 from md_review_brands (12 products)
+GUERRERO,Guerrero,,,,curated 2026-11-30 from md_review_brands (19 products)
+HALOTOP,Halo Top,,,,curated 2026-11-30 from md_review_brands (8 products)
+HAMBEENS,HamBeens,,,HURSTS,brand hierarchy 2026-11-30
+HAMBURGERHELPER,Hamburger Helper,,,,sold at both retailers
+HAPPYBABY,Happy Baby,,,,curated 2026-11-30 from md_review_brands (40 products)
+HAWAIIANPUNCH,Hawaiian Punch,,,,sold at both retailers
+HEADSHOULDERS,Head & Shoulders,,,,curated 2026-11-30 from md_review_brands (11 products)
+HEALTHYCHOICE,Healthy Choice,,,,sold at both retailers
+HEINZ,Heinz,,,,sold at both retailers
+HELLMANNS,Hellmann's,,,,sold at both retailers
+HERBOX,Herb-Ox,,,,sold at both retailers
+HERBALESSENCES,Herbal Essences,,,,curated 2026-11-30 from md_review_brands (16 products)
+HERDEZ,Herdez,,,,sold at both retailers
+HERSHEYS,Hershey's,,,,sold at both retailers
+HIC,Hi-C,,,,sold at both retailers
+HICKORYFARMS,Hickory Farms,,,,curated 2026-11-30 from md_review_brands (30 products)
+HIDDENVALLEY,Hidden Valley,,,,curated 2026-11-30 from md_review_brands (20 products)
+HILAND,Hiland,,,,curated 2026-11-30 from md_review_brands (19 products)
+HILLSHIREFARM,Hillshire Farm,,,,curated 2026-11-30 from md_review_brands (17 products)
+HINT,Hint,,,,curated 2026-11-30 from md_review_brands (7 products)
+HOMEPRIDE,Homepride,,,,2 spellings in the catalogs
+HONEST,Honest,,,,curated 2026-11-30 from md_review_brands (7 products)
+HONEYBUNCHESOFOATS,Honey Bunches of Oats,,,,sold at both retailers
+HONEYMAID,Honey Maid,,,NABISCO,sold at both retailers
+HONEYCOMB,Honeycomb,,,,sold at both retailers; 2 spellings in the catalogs
+HORIZON,Horizon,,,,brand hierarchy 2026-11-30
+HORIZONORGANIC,Horizon Organic,,,HORIZON,curated 2026-11-30 from md_review_brands (27 products)
+HORMEL,Hormel,,,,sold at both retailers
+HOSTESS,Hostess,,,,sold at both retailers
+HUGGIES,Huggies,,,,curated 2026-11-30 from md_review_brands (51 products)
+HUNTS,Hunt's,,,,sold at both retailers
+HURSTS,Hurst's,,,,sold at both retailers
+IMPERIAL,Imperial,,,,sold at both retailers
+INTERNATIONALDELIGHT,International Delight,,,,sold at both retailers
+JELLO,Jell-O,,,,sold at both retailers
+JENNIEO,Jennie-O,,,HORMEL,sold at both retailers; 2 spellings in the catalogs
+JETPUFFED,Jet-Puffed,,,,sold at both retailers
+JIF,Jif,,,,curated 2026-11-30 from md_review_brands (25 products)
+JIMMYDEAN,Jimmy Dean,,,,curated 2026-11-30 from md_review_brands (24 products)
+JOHNSONVILLE,Johnsonville,,,,curated 2026-11-30 from md_review_brands (13 products)
+JONESDAIRYFARM,Jones Dairy Farm,,,,sold at both retailers
+JONNYPOPS,JonnyPops,,,,curated 2026-11-30 from md_review_brands (10 products)
+JUICYJUICE,Juicy Juice,,,,sold at both retailers
+JUMEX,Jumex,,,,curated 2026-11-30 from md_review_brands (9 products)
+JUSTBARE,Just Bare,,,,curated 2026-11-30 from md_review_brands (9 products)
+JUSTINS,Justin's,,,,curated 2026-11-30 from md_review_brands (7 products)
+KAUKAUNA,Kaukauna,,,,sold at both retailers
+KEEBLER,Keebler,,,,curated 2026-11-30 from md_review_brands (7 products)
+KENSSTEAKHOUSE,Ken's Steak House,,,,curated 2026-11-30 from md_review_brands (14 products)
+KERRYGOLD,Kerrygold,,,,curated 2026-11-30 from md_review_brands (12 products)
+KEVINSNATURALFOODS,Kevin's Natural Foods,,,,curated 2026-11-30 from md_review_brands (7 products)
+KIND,KIND,,,,curated 2026-11-30 from md_review_brands (8 products)
+KINDERS,Kinder's,,,,curated 2026-11-30 from md_review_brands (29 products)
+KINGARTHURBAKINGCOMPANY,King Arthur Baking Company,,,,curated 2026-11-30 from md_review_brands (8 products)
+KINGOSCAR,King Oscar,,,,sold at both retailers
+KINGSHAWAIIAN,King's Hawaiian,,,,curated 2026-11-30 from md_review_brands (11 products)
+KITKAT,Kit Kat,,,,curated 2026-11-30 from md_review_brands (7 products)
+KNORR,Knorr,,,,sold at both retailers
+KNUDSEN,Knudsen,,,,curated 2026-11-30 from md_review_brands (9 products)
+KODIAK,Kodiak,,,,curated 2026-11-30 from md_review_brands (21 products)
+KOOLAID,Kool-Aid,,,,sold at both retailers
+KRAFT,Kraft,,,,sold at both retailers
+KRUSTEAZ,Krusteaz,,,,curated 2026-11-30 from md_review_brands (7 products)
+KUNERS,Kuner's,,,,curated 2026-11-30 from md_review_brands (12 products)
+LOREALPARIS,L'Oréal Paris,,,,curated 2026-11-30 from md_review_brands (27 products)
+LABREABAKERY,La Brea Bakery,,,,curated 2026-11-30 from md_review_brands (21 products)
+LABURRITA,La Burrita,,,,sold at both retailers
+LACHOY,La Choy,,,,sold at both retailers
+LAPREFERIDA,La Preferida,,,,curated 2026-11-30 from md_review_brands (16 products)
+LACTAID,Lactaid,,,,curated 2026-11-30 from md_review_brands (11 products)
+LANDOFROST,Land O' Frost,,,,curated 2026-11-30 from md_review_brands (11 products)
+LANDOLAKES,Land O' Lakes,,,,sold at both retailers; 3 spellings in the catalogs
+LAWRYS,Lawry's,,,,sold at both retailers
+LAYS,Lay's,,,,curated 2026-11-30 from md_review_brands (39 products)
+LEANCUISINE,Lean Cuisine,,,,sold at both retailers
+LIBBYS,Libby's,,,,sold at both retailers
+LIBMAN,Libman,,,,curated 2026-11-30 from md_review_brands (15 products)
+LIFEWAY,Lifeway,,,,curated 2026-11-30 from md_review_brands (9 products)
+LIGHTNFLUFFY,Light 'n Fluffy,,,,sold at both retailers
+LIGHTFIT,Light + Fit,,,DANNON,sold at both retailers; 2 spellings in the catalogs
+LINDT,Lindt,,,,sold at both retailers
+LIPTON,Lipton,,,,curated 2026-11-30 from md_review_brands (25 products)
+LIQUIDDEATH,Liquid Death,,,,curated 2026-11-30 from md_review_brands (17 products)
+LITTLEDEBBIE,Little Debbie,,,,sold at both retailers
+LLOYDS,Lloyd's,,,,sold at both retailers
+LOUANA,LouAna,,,,2 spellings in the catalogs
+LOUISIANA,Louisiana,,,,alias target (brand conflict review 2026-11-30)
+LUCKYLEAF,Lucky Leaf,,,,sold at both retailers
+LUNCHABLES,Lunchables,,,,curated 2026-11-30 from md_review_brands (14 products)
+LUNDBERGFAMILYFARMS,Lundberg Family Farms,,,,curated 2026-11-30 from md_review_brands (7 products)
+LUVS,Luvs,,,,curated 2026-11-30 from md_review_brands (10 products)
+LUZIANNE,Luzianne,,,,curated 2026-11-30 from md_review_brands (9 products)
+LYSOL,Lysol,,,,curated 2026-11-30 from md_review_brands (28 products)
+MMS,M&M's,,,,curated 2026-11-30 from md_review_brands (31 products)
+MADEGOOD,MadeGood,,,,curated 2026-11-30 from md_review_brands (9 products)
+MAGICSPOON,Magic Spoon,,,,curated 2026-11-30 from md_review_brands (9 products)
+MAHATMA,Mahatma,,,,sold at both retailers
+MAIZENA,Maizena,,,,sold at both retailers
+MALTOMEAL,Malt-O-Meal,,,,sold at both retailers
+MANWICH,Manwich,,,,sold at both retailers
+MARIECALLENDERS,Marie Callender's,,,,curated 2026-11-30 from md_review_brands (24 products)
+MARIES,Marie's,,,,4 spellings in the catalogs
+MARTHAWHITE,Martha White,,,,sold at both retailers
+MARUCHAN,Maruchan,,,,sold at both retailers
+MASECA,Maseca,,,,sold at both retailers; 2 spellings in the catalogs
+MAXWELLHOUSE,Maxwell House,,,,sold at both retailers
+MCCORMICK,McCormick,,,,sold at both retailers
+MELITTA,Melitta,,,,sold at both retailers
+MELLOYELLO,Mello Yello,,,,sold at both retailers
+METHOD,Method,,,,curated 2026-11-30 from md_review_brands (16 products)
+MILOS,Milo's,,,,curated 2026-11-30 from md_review_brands (7 products)
+MINUTE,Minute,,,,curated 2026-11-30 from md_review_brands (16 products)
+MINUTEMAID,Minute Maid,,,,sold at both retailers
+MIO,Mio,,,,curated 2026-11-30 from md_review_brands (7 products)
+MOMSBEST,Mom's Best,,,,sold at both retailers
+MONSTER,Monster,,,,curated 2026-11-30 from md_review_brands (56 products)
+MOTTS,Mott's,,,,sold at both retailers
+MOUNTAINDEW,Mountain Dew,,,,curated 2026-11-30 from md_review_brands (30 products)
+MRCLEAN,Mr. Clean,,,,curated 2026-11-30 from md_review_brands (16 products)
+MRSFIELDS,Mrs. Fields,,,,curated 2026-11-30 from md_review_brands (29 products)
+MRSMEYERSCLEANDAY,Mrs. Meyer's Clean Day,,,,curated 2026-11-30 from md_review_brands (28 products)
+MRSPAULS,Mrs. Paul's,,,,curated 2026-11-30 from md_review_brands (7 products)
+MTOLIVE,Mt. Olive,,,,alias target (brand conflict review 2026-11-30)
+MUG,Mug,,,,curated 2026-11-30 from md_review_brands (8 products)
+MUSSELMANS,Musselman's,,,,sold at both retailers
+NABISCO,Nabisco,,,,sold at both retailers
+NALLEY,Nalley,,,,curated 2026-11-30 from md_review_brands (11 products)
+NATIVE,Native,,,,curated 2026-11-30 from md_review_brands (14 products)
+NATURALCHOICE,Natural Choice,,,HORMEL,brand hierarchy 2026-11-30
+NATUREVALLEY,Nature Valley,,,,curated 2026-11-30 from md_review_brands (31 products)
+NATURESBAKERY,Nature's Bakery,,,,curated 2026-11-30 from md_review_brands (9 products)
+NATURESOWN,Nature's Own,,,,curated 2026-11-30 from md_review_brands (17 products)
+NATURESPATH,Nature's Path,,,,"brand hierarchy 2026-11-30 (family head, not itself in the catalogs)"
+NATURESPATHORGANIC,Nature's Path Organic,,,NATURESPATH,curated 2026-11-30 from md_review_brands (14 products)
+NATURESRECIPE,Nature's Recipe,,,,curated 2026-11-30 from md_review_brands (7 products)
+NESCAFE,Nescafé,,,,sold at both retailers; 2 spellings in the catalogs
+NESQUIK,Nesquik,,,,sold at both retailers
+NESTLE,Nestlé,,,,sold at both retailers; 2 spellings in the catalogs
+NESTLETOLLHOUSE,Nestlé Toll House,,,NESTLE,sold at both retailers; 3 spellings in the catalogs
+NEWYORKBAKERY,New York Bakery,,,,curated 2026-11-30 from md_review_brands (8 products)
+NEWTONS,Newtons,,,NABISCO,curated 2026-11-30 from md_review_brands (9 products)
+NICKS,Nick's,,,,curated 2026-11-30 from md_review_brands (7 products)
+NILLA,Nilla,,,,2 spellings in the catalogs
+NOYOLKS,No Yolks,,,,sold at both retailers
+NONGSHIM,Nongshim,,,,curated 2026-11-30 from md_review_brands (11 products)
+NOOSA,Noosa,,,,curated 2026-11-30 from md_review_brands (12 products)
+NUTPODS,nutpods,,,,curated 2026-11-30 from md_review_brands (8 products)
+NUTTERBUTTER,Nutter Butter,,,NABISCO,sold at both retailers
+OATLY,Oatly,,,,curated 2026-11-30 from md_review_brands (8 products)
+OCEANSPRAY,Ocean Spray,,,,sold at both retailers
+ODOMSTENNESSEEPRIDE,Odom's Tennessee Pride,,,,sold at both retailers
+OGGI,Oggi,,,,curated 2026-11-30 from md_review_brands (27 products)
+OGX,OGX,,,,curated 2026-11-30 from md_review_brands (13 products)
+OIKOS,Oikos,,,DANNON,curated 2026-11-30 from md_review_brands (24 products)
+OLDELPASO,Old El Paso,,,,curated 2026-11-30 from md_review_brands (9 products)
+OLIPOP,Olipop,,,,curated 2026-11-30 from md_review_brands (25 products)
+ONTHEHOUSE,On The House,,,,curated 2026-11-30 from md_review_brands (8 products)
+ONCEUPONAFARM,Once Upon A Farm,,,,curated 2026-11-30 from md_review_brands (15 products)
+OREO,Oreo,,,NABISCO,sold at both retailers; 2 spellings in the catalogs
+OROWEAT,Oroweat,,,,curated 2026-11-30 from md_review_brands (13 products)
+ORVILLEREDENBACHERS,Orville Redenbacher's,,,,sold at both retailers
+OSCARMAYER,Oscar Mayer,,,,sold at both retailers
+OUIBYYOPLAIT,Oui By Yoplait,,,YOPLAIT,curated 2026-11-30 from md_review_brands (9 products)
+OXICLEAN,OxiClean,,,,curated 2026-11-30 from md_review_brands (11 products)
+PACIFICFOODS,Pacific Foods,,,,curated 2026-11-30 from md_review_brands (18 products)
+PAGODA,PAGODA,,,,sold at both retailers
+PAMPERS,Pampers,,,,curated 2026-11-30 from md_review_brands (60 products)
+PANERABREAD,Panera Bread,,,,curated 2026-11-30 from md_review_brands (7 products)
+PANTENE,Pantene,,,,curated 2026-11-30 from md_review_brands (21 products)
+PARKAY,Parkay,,,,sold at both retailers
+PAYDAY,Payday,,,,sold at both retailers; 2 spellings in the catalogs
+PEARLS,Pearls,,,,curated 2026-11-30 from md_review_brands (11 products)
+PEDIGREE,Pedigree,,,,curated 2026-11-30 from md_review_brands (26 products)
+PEETS,Peet's,,,,curated 2026-11-30 from md_review_brands (12 products)
+PELOPONNESE,Peloponnese,,,,sold at both retailers
+PEPPERIDGEFARM,Pepperidge Farm,,,,sold at both retailers
+PEPSI,Pepsi,,,,curated 2026-11-30 from md_review_brands (29 products)
+PERDUE,Perdue,,,,curated 2026-11-30 from md_review_brands (30 products)
+PERSIL,Persil,,,,curated 2026-11-30 from md_review_brands (12 products)
+PETERPIPERS,Peter Piper's,,,,curated 2026-11-30 from md_review_brands (13 products)
+PILLSBURY,Pillsbury,,,,curated 2026-11-30 from md_review_brands (35 products)
+PLANETOAT,Planet Oat,,,,curated 2026-11-30 from md_review_brands (11 products)
+PLANTERS,Planters,,,,2 spellings in the catalogs
+PLUMROSE,Plumrose,,,,curated 2026-11-30 from md_review_brands (17 products)
+POLANER,Polaner,,,,curated 2026-11-30 from md_review_brands (14 products)
+POMWONDERFUL,POM Wonderful,,,,sold at both retailers
+POPCHIPS,popchips,,,,sold at both retailers
+POPPI,poppi,,,,curated 2026-11-30 from md_review_brands (29 products)
+POPWELL,Popwell,,,,curated 2026-11-30 from md_review_brands (7 products)
+POST,Post,,,,2 spellings in the catalogs
+POSTPETALFLOWERS,Post & Petal Flowers,,,,curated 2026-11-30 from md_review_brands (146 products)
+PREGO,Prego,,,,curated 2026-11-30 from md_review_brands (27 products)
+PREMIUM,Premium,,,,sold at both retailers
+PRIMALKITCHEN,Primal Kitchen,,,,curated 2026-11-30 from md_review_brands (18 products)
+PRINGLES,Pringles,,,,curated 2026-11-30 from md_review_brands (17 products)
+PROGRESSO,Progresso,,,,curated 2026-11-30 from md_review_brands (64 products)
+PROPEL,Propel,,,,curated 2026-11-30 from md_review_brands (11 products)
+PULLUPS,Pull-Ups,,,,curated 2026-11-30 from md_review_brands (18 products)
+PURELEAF,Pure Leaf,,,,curated 2026-11-30 from md_review_brands (19 products)
+PURINA,Purina,,,,curated 2026-11-30 from md_review_brands (32 products)
+PURINAONE,Purina ONE,,,PURINA,curated 2026-11-30 from md_review_brands (16 products)
+QMIXERS,Q Mixers,,,,curated 2026-11-30 from md_review_brands (10 products)
+QUAKER,Quaker,,,,sold at both retailers
+QUEST,Quest,,,,curated 2026-11-30 from md_review_brands (7 products)
+RWKNUDSEN,R.W. Knudsen,,,,curated 2026-11-30 from md_review_brands (13 products)
+RAGU,Ragu,,,,sold at both retailers; 2 spellings in the catalogs
+RAISINBRAN,Raisin Bran,,,,sold at both retailers
+RANCHSTYLE,Ranch Style,,,CONAGRAFOODS,sold at both retailers
+RAOS,Rao's,,,,curated 2026-11-30 from md_review_brands (39 products)
+REALEMON,ReaLemon,,,,sold at both retailers
+REBEL,Rebel,,,,curated 2026-11-30 from md_review_brands (7 products)
+REDBARON,Red Baron,,,,sold at both retailers
+REDGOLD,Red Gold,,,,curated 2026-11-30 from md_review_brands (16 products)
+REDS,Red's,,,,curated 2026-11-30 from md_review_brands (11 products)
+REESES,Reese's,,,,curated 2026-11-30 from md_review_brands (41 products)
+REIGN,Reign,,,,curated 2026-11-30 from md_review_brands (9 products)
+RESERS,Reser's,,,,sold at both retailers
+RICEKRISPIESTREATS,Rice Krispies Treats,,,,curated 2026-11-30 from md_review_brands (14 products)
+RICEARONI,Rice-A-Roni,,,,curated 2026-11-30 from md_review_brands (10 products)
+RITZ,Ritz,,,NABISCO,sold at both retailers; 2 spellings in the catalogs
+RONCO,Ronco,,,,curated 2026-11-30 from md_review_brands (11 products)
+RONZONI,Ronzoni,,,,sold at both retailers
+RONZONIHEALTHYHARVEST,Ronzoni Healthy Harvest,,,RONZONI,brand hierarchy 2026-11-30
+ROSARITA,Rosarita,,,,sold at both retailers
+RUFFLES,Ruffles,,,,curated 2026-11-30 from md_review_brands (19 products)
+RUMMO,Rummo,,,,curated 2026-11-30 from md_review_brands (9 products)
+SW,S&W,,,,curated 2026-11-30 from md_review_brands (19 products)
+SAMBAZON,Sambazon,,,,curated 2026-11-30 from md_review_brands (8 products)
+SANGIORGIO,San Giorgio,,,,sold at both retailers
+SANDERSONFARMS,Sanderson Farms,,,,curated 2026-11-30 from md_review_brands (16 products)
+SANTACRUZORGANIC,Santa Cruz Organic,,,,curated 2026-11-30 from md_review_brands (7 products)
+SARALEE,Sara Lee,,,,curated 2026-11-30 from md_review_brands (20 products)
+SARGENTO,Sargento,,,,sold at both retailers
+SCHAR,Schar,,,,curated 2026-11-30 from md_review_brands (7 products)
+SCHWEPPES,Schweppes,,,,curated 2026-11-30 from md_review_brands (8 products)
+SCOTCHBRITE,Scotch-Brite,,,,curated 2026-11-30 from md_review_brands (14 products)
+SEAPAK,SeaPak,,,,curated 2026-11-30 from md_review_brands (7 products)
+SEATTLESBEST,Seattle's Best,,,STARBUCKS,alias target (brand conflict review 2026-11-30)
+SENECAFOODS,Seneca Foods,,,,curated 2026-11-30 from md_review_brands (15 products)
+SENSEO,Senseo,,,,curated 2026-11-30 from md_review_brands (7 products)
+SENSODYNE,Sensodyne,,,,curated 2026-11-30 from md_review_brands (36 products)
+SERENITYKIDS,Serenity Kids,,,,curated 2026-11-30 from md_review_brands (9 products)
+SEVENTHGENERATION,Seventh Generation,,,,curated 2026-11-30 from md_review_brands (9 products)
+SHAKENBAKE,Shake 'N Bake,,,,sold at both retailers
+SHEBA,Sheba,,,,curated 2026-11-30 from md_review_brands (19 products)
+SIETE,Siete,,,,curated 2026-11-30 from md_review_brands (17 products)
+SILK,Silk,,,,sold at both retailers
+SIMPLEMILLS,Simple Mills,,,,curated 2026-11-30 from md_review_brands (16 products)
+SIMPLY,Simply,,,,curated 2026-11-30 from md_review_brands (18 products)
+SIMPLYASIA,Simply Asia,,,,curated 2026-11-30 from md_review_brands (7 products)
+SKINNER,Skinner,,,,curated 2026-11-30 from md_review_brands (22 products)
+SKIPPY,Skippy,,,,sold at both retailers
+SMARTONES,Smart Ones,,,,sold at both retailers; 2 spellings in the catalogs
+SMARTWATER,Smartwater,,,,curated 2026-11-30 from md_review_brands (8 products)
+SMITHFIELD,Smithfield,,,,curated 2026-11-30 from md_review_brands (19 products)
+SNACKPACK,Snack Pack,,,,curated 2026-11-30 from md_review_brands (16 products)
+SNAPPLE,Snapple,,,,curated 2026-11-30 from md_review_brands (14 products)
+SNICKERS,Snickers,,,,curated 2026-11-30 from md_review_brands (10 products)
+SNYDERSOFHANOVER,Snyder's of Hanover,,,,curated 2026-11-30 from md_review_brands (20 products)
+SODELICIOUS,So Delicious,,,,curated 2026-11-30 from md_review_brands (26 products)
+SODASTREAM,SodaStream,,,,curated 2026-11-30 from md_review_brands (7 products)
+SOFTSOAP,Softsoap,,,,curated 2026-11-30 from md_review_brands (10 products)
+SOUTHBEACHLIVING,South Beach Living,,,,curated 2026-11-30 from md_review_brands (21 products)
+SPAM,Spam,,,,sold at both retailers; 2 spellings in the catalogs
+SPARKLINGICE,Sparkling Ice,,,,curated 2026-11-30 from md_review_brands (17 products)
+SPECIALK,Special K,,,,curated 2026-11-30 from md_review_brands (12 products)
+SPICEISLANDS,Spice Islands,,,,curated 2026-11-30 from md_review_brands (39 products)
+SPICEWORLD,Spice World,,,,curated 2026-11-30 from md_review_brands (8 products)
+SPRITE,Sprite,,,,sold at both retailers
+SQUIRT,Squirt,,,,sold at both retailers
+STAR,Star,,,,sold at both retailers; 2 spellings in the catalogs
+STARBUCKS,Starbucks,,,,sold at both retailers
+STARKIST,StarKist,,,,curated 2026-11-30 from md_review_brands (16 products)
+STASH,Stash,,,,sold at both retailers
+STEINFELDS,Steinfeld's,,,,curated 2026-11-30 from md_review_brands (12 products)
+STONEWALLKITCHEN,Stonewall Kitchen,,,,curated 2026-11-30 from md_review_brands (7 products)
+STONYFIELD,Stonyfield,,,,"brand hierarchy 2026-11-30 (family head, not itself in the catalogs)"
+STONYFIELDORGANIC,Stonyfield Organic,,,STONYFIELD,curated 2026-11-30 from md_review_brands (9 products)
+STOVETOP,Stove Top,,,,sold at both retailers
+SUAVE,Suave,,,,curated 2026-11-30 from md_review_brands (15 products)
+SUAVITEL,Suavitel,,,,curated 2026-11-30 from md_review_brands (7 products)
+SUCCESS,Success,,,,sold at both retailers
+SUJA,Suja,,,,curated 2026-11-30 from md_review_brands (7 products)
+SUNCHIPS,Sun Chips,,,,2 spellings in the catalogs
+SUNVISTA,Sun Vista,,,,sold at both retailers; 2 spellings in the catalogs
+SUNMAID,Sun-Maid,,,,curated 2026-11-30 from md_review_brands (12 products)
+SUNBELTBAKERY,Sunbelt Bakery,,,,curated 2026-11-30 from md_review_brands (8 products)
+SUNCRESTFARMS,Suncrest Farms,,,,curated 2026-11-30 from md_review_brands (7 products)
+SWEETBABYRAYS,Sweet Baby Ray's,,,,sold at both retailers
+SWIFFER,Swiffer,,,,curated 2026-11-30 from md_review_brands (23 products)
+SWISSMISS,Swiss Miss,,,,curated 2026-11-30 from md_review_brands (9 products)
+TACOBELL,Taco Bell,,,,curated 2026-11-30 from md_review_brands (15 products)
+TAKIS,Takis,,,,curated 2026-11-30 from md_review_brands (9 products)
+TALENTI,Talenti,,,,curated 2026-11-30 from md_review_brands (11 products)
+TASSIMO,Tassimo,,,,sold at both retailers
+TATTOOEDCHEF,Tattooed Chef,,,,curated 2026-11-30 from md_review_brands (8 products)
+TAZO,Tazo,,,,sold at both retailers; 2 spellings in the catalogs
+TEDDYGRAHAMS,Teddy Grahams,,,NABISCO,curated 2026-11-30 from md_review_brands (8 products)
+TETLEY,Tetley,,,,sold at both retailers
+THEGREEKGODS,The Greek Gods,,,,curated 2026-11-30 from md_review_brands (7 products)
+TIDE,Tide,,,,curated 2026-11-30 from md_review_brands (69 products)
+TILLAMOOK,Tillamook,,,,sold at both retailers
+TOMSOFMAINE,Tom's of Maine,,,,curated 2026-11-30 from md_review_brands (11 products)
+TOMBSTONE,Tombstone,,,,2 spellings in the catalogs
+TONYSPIZZA,Tony's Pizza,,,,curated 2026-11-30 from md_review_brands (8 products)
+TOOGOODCO,Too Good & Co.,,,,curated 2026-11-30 from md_review_brands (8 products)
+TOOTSIE,Tootsie,,,,sold at both retailers
+TOOTSIEROLL,Tootsie Roll,,,,sold at both retailers
+TOSTITOS,Tostitos,,,,curated 2026-11-30 from md_review_brands (16 products)
+TOTINOS,Totino's,,,,curated 2026-11-30 from md_review_brands (7 products)
+TRADITIONALMEDICINALS,Traditional Medicinals,,,,curated 2026-11-30 from md_review_brands (23 products)
+TREEHUT,Tree Hut,,,,curated 2026-11-30 from md_review_brands (13 products)
+TREETOP,Tree Top,,,,sold at both retailers
+TRESEMME,TRESemmé,,,,curated 2026-11-30 from md_review_brands (9 products)
+TRIDENT,Trident,,,,curated 2026-11-30 from md_review_brands (14 products)
+TRIDENTSEAFOODS,Trident Seafoods,,,,sold at both retailers
+TRISCUIT,Triscuit,,,,sold at both retailers
+TROPICANA,Tropicana,,,,curated 2026-11-30 from md_review_brands (8 products)
+TYSON,Tyson,,,,curated 2026-11-30 from md_review_brands (43 products)
+V8,V8,,,,curated 2026-11-30 from md_review_brands (19 products)
+VANLEEUWENICECREAM,Van Leeuwen Ice Cream,,,,curated 2026-11-30 from md_review_brands (13 products)
+VEGALL,Veg-All,,,,sold at both retailers
+VELVEETA,Velveeta,,,,curated 2026-11-30 from md_review_brands (9 products)
+VIBRANTLIFE,Vibrant Life,,,,curated 2026-11-30 from md_review_brands (12 products)
+VILOE,Viloe,,,,curated 2026-11-30 from md_review_brands (7 products)
+VITACOCO,Vita Coco,,,,curated 2026-11-30 from md_review_brands (18 products)
+VITALFARMS,Vital Farms,,,,curated 2026-11-30 from md_review_brands (7 products)
+VITAMINWATER,Vitaminwater,,,,curated 2026-11-30 from md_review_brands (18 products)
+WASA,Wasa,,,,sold at both retailers
+WATERLOO,Waterloo,,,,curated 2026-11-30 from md_review_brands (13 products)
+WEBER,Weber,,,,sold at both retailers
+WEIGHTWATCHERS,Weight Watchers,,,,curated 2026-11-30 from md_review_brands (8 products)
+WELCHS,Welch's,,,,sold at both retailers
+WHEATTHINS,Wheat Thins,,,,sold at both retailers
+WHITEHOUSE,White House,,,,sold at both retailers
+WISHBONE,Wish-Bone,,,,curated 2026-11-30 from md_review_brands (8 products)
+WONDER,Wonder,,,,sold at both retailers
+YARNELLS,Yarnell's,,,,curated 2026-11-30 from md_review_brands (8 products)
+YASSO,Yasso,,,,curated 2026-11-30 from md_review_brands (13 products)
+YERBAMADRE,Yerba Madre,,,,curated 2026-11-30 from md_review_brands (10 products)
+YOMAMASFOODS,Yo Mama's Foods,,,,curated 2026-11-30 from md_review_brands (9 products)
+YOGI,Yogi,,,,curated 2026-11-30 from md_review_brands (21 products)
+YOOHOO,Yoo-hoo,,,,sold at both retailers; 2 spellings in the catalogs
+YOPLAIT,Yoplait,,,,curated 2026-11-30 from md_review_brands (26 products)
+ZATARAINS,Zatarain's,,,,sold at both retailers
+ZEVIA,Zevia,,,,curated 2026-11-30 from md_review_brands (16 products)
