@@ -91,6 +91,15 @@ models:
               arguments:
                 to: ref('dim_brand')
                 field: BRAND_ID
+      - name: BRAND_FAMILY_ID
+        description: "Top of the brand hierarchy (Diet Coke -> Coca-Cola); the brand itself when it has no parent. Compare brands across retailers by family."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_brand')
+                field: BRAND_ID
+      - name: BRAND_FAMILY
+        description: "Canonical name of the brand family."
       - name: GTIN_14
         description: "GS1 GTIN-14 of the physical item, verified against its check digit (Kroger: productId plus computed check digit; Walmart: UPC-A). Null when the retailer gave no valid code."
         data_tests:
@@ -188,6 +197,22 @@ models:
         data_tests: [not_null]
       - name: STORE_BRAND_TIER
         description: "Private-label tier (value, core, premium, natural, organic, bakery, fresh, meal_kit, baby, pet, household, health, apparel)."
+      - name: PARENT_BRAND_ID
+        description: "Parent brand for a sub-brand (Light & Fit -> Dannon); null for a top-level brand."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_brand')
+                field: BRAND_ID
+      - name: PARENT_BRAND_NAME
+        description: "Canonical name of the parent brand."
+      - name: BRAND_FAMILY_ID
+        description: "Top of the chain (at most two levels up); the brand itself for a top-level brand."
+        data_tests: [not_null]
+      - name: BRAND_FAMILY_NAME
+        description: "Canonical name of the family."
+      - name: IS_SUB_BRAND
+        description: "TRUE when the brand has a parent."
       - name: CURATION_STATUS
         description: "'curated' (in brand_master) or 'auto' (discovered in a catalog, not reviewed)."
         data_tests:
@@ -238,8 +263,12 @@ models:
               arguments:
                 to: ref('dim_brand')
                 field: BRAND_ID
+      - name: BRAND_FAMILY_ID
+        description: "Family of the surviving brand."
       - name: BRAND_CONFLICT
-        description: "TRUE when the Kroger and Walmart listings resolve to different brands."
+        description: "TRUE when the Kroger and Walmart listings resolve to different brand families (a real disagreement)."
+      - name: IS_SUB_BRAND_DIFFERENCE
+        description: "TRUE when the two listings name different sub-brands of one family (Coca-Cola vs Diet Coke): not a conflict, but worth knowing."
       - name: CATEGORY_CONFLICT
         description: "TRUE when both listings have a primary common category and they differ."
       - name: RETAILER_COUNT

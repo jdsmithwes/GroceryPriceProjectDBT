@@ -227,6 +227,7 @@ dimensions (
     PRODUCTS.PRODUCT_NAME as PRODUCT_NAME with synonyms = ('item', 'product', 'description') comment = 'Product name as the retailer lists it. Match loosely with ILIKE.',
     PRODUCTS.BRAND as BRAND with synonyms = ('brand name', 'make') comment = 'Canonical brand name from the brand master: one spelling per brand across both retailers. Group brand questions by it.',
     PRODUCTS.BRAND_ID as BRAND_ID comment = 'Brand master key; join to BRANDS.',
+    PRODUCTS.BRAND_FAMILY as BRAND_FAMILY with synonyms = ('parent brand', 'brand group') comment = 'Top of the brand hierarchy (Diet Coke -> Coca-Cola, Light & Fit -> Dannon). Use it to compare a brand across retailers when one lists the parent and the other the sub-brand.',
     PRODUCTS.GTIN_14 as GTIN_14 with synonyms = ('gtin', 'barcode number') comment = 'GS1 GTIN-14 of the physical item, verified. Same GTIN at both retailers = the identical item.',
     PRODUCTS.MASTER_PRODUCT_ID as MASTER_PRODUCT_ID comment = 'Physical-item key shared by the Kroger and Walmart listings of the same GTIN. Count distinct it to count items once regardless of retailer.',
     PRODUCTS.PRODUCT_TYPE as PRODUCT_TYPE with synonyms = ('kind of product', 'type of item', 'what it is') comment = 'What the item is, as a short lowercase phrase: peanut butter, whole turkey, turkey lunch meat, cat food, ice cream. Food products only. Filter on it (ILIKE) to compare like with like: per-ounce rankings, store-brand savings, substitutes.',
@@ -248,6 +249,9 @@ dimensions (
     BRANDS.OWNER_RETAILER as OWNER_RETAILER comment = 'Retailer that owns the label for store brands; null for national brands.',
     BRANDS.IS_STORE_BRAND as IS_STORE_BRAND comment = 'TRUE for a retailer own label (private label).',
     BRANDS.STORE_BRAND_TIER as STORE_BRAND_TIER comment = 'Store-brand tier: value, core, premium, natural, organic, bakery, fresh, ...',
+    BRANDS.PARENT_BRAND_NAME as PARENT_BRAND_NAME comment = 'Parent brand of a sub-brand; null for a top-level brand.',
+    BRANDS.BRAND_FAMILY_NAME as BRAND_FAMILY_NAME with synonyms = ('brand family') comment = 'Top of the brand hierarchy; the brand itself when it has no parent.',
+    BRANDS.IS_SUB_BRAND as IS_SUB_BRAND comment = 'TRUE when the brand has a parent brand.',
     BRANDS.IS_AT_BOTH_RETAILERS as IS_AT_BOTH_RETAILERS comment = 'TRUE when both Kroger and Walmart sell the brand.',
     BRANDS.CURATION_STATUS as CURATION_STATUS comment = 'curated (reviewed by the owner) or auto (name is the most common catalog spelling).',
 

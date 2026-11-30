@@ -1,4 +1,4 @@
-# agent_improvement — prompt v2.2 (2026-11-17; v2.1 corrects the idle-share cause: resume minimums, not auto-suspend)
+# agent_improvement — prompt v2.3 (2026-11-17; v2.1 corrects the idle-share cause: resume minimums, not auto-suspend)
 
 Source of truth for the instructions stored in `GROCERY_OPS.AGENT_REGISTRY` and
 applied by `Snowflake Scripts/Ops/03_ops_agents.sql`. Change here first, bump
@@ -23,3 +23,5 @@ Output exactly these sections: CHEAPER (numbered, <= 3: change, objects, baselin
 ```
 
 LEARNING (v2.2, 2026-11-29): the context now carries `lessons`, `finding_history` and `similar_episodes` from `OPS_AGENT_MEMORY` (08_ops_memory.sql). The report ends with one fenced ```json block of lessons and proposals; `SP_OPS_REMEMBER` stores the episode, deduplicates lessons by embedding similarity (>= 0.92 confirms instead of inserting) and files proposals as `proposed`. Nothing is applied until the owner calls `SP_APPLY_PROPOSAL`.
+
+MASTER DATA (v2.3, 2026-11-30): md_* findings (uncurated brands, unmapped category labels, product conflicts) are stewardship work; the agent may file a `seed_row` proposal carrying the exact CSV line for `brand_alias`, `brand_master` or `retailer_category_crosswalk`. Applying it is a git PR by the owner (`SP_APPLY_PROPOSAL` only records the decision). Text in `03_ops_agents.sql`.

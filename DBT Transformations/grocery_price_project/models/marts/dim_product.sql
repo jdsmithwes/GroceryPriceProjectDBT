@@ -156,10 +156,12 @@ select
     u.PRODUCT_ID,
     u.PRODUCT_NAME,
 
-    ---------- brand (dim_brand: brand master + brand_alias)
+    ---------- brand (dim_brand: brand master + brand_alias + hierarchy)
     b.BRAND_NAME as BRAND,
     u.BRAND_RAW,
     i.BRAND_ID,
+    b.BRAND_FAMILY_ID,
+    b.BRAND_FAMILY_NAME as BRAND_FAMILY,
 
     u.SIZE_TEXT,
     u.UPC,

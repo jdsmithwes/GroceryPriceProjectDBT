@@ -1,17 +1,24 @@
 {{ config(
     materialized='dynamic_table',
-    target_lag='downstream',
+    target_lag='24 hours',
     snowflake_warehouse='COMPUTE_WH',
     refresh_mode='FULL'
 ) }}
 
+-- target_lag is a real clock, not 'downstream': only views and the semantic
+-- view read this table, and a downstream-lag dynamic table with no
+-- dynamic-table consumer never refreshes.
+--
 -- Product master (Agent/MASTER_DATA.md): one row per physical item across
 -- retailers, keyed by MASTER_PRODUCT_ID ('gtin:' + GTIN_14 when the listing
 -- has a verified GTIN, else the listing's own PRODUCT_KEY). dim_product stays
 -- the listing-grain table the price marts join to; this is the golden record
 -- above it. Survivorship, in order:
 --   name      upcdatabase.org title (97 items) -> Kroger description -> Walmart name
---   brand     Kroger listing's BRAND_ID -> Walmart's; BRAND_CONFLICT when they differ
+--   brand     Kroger listing's BRAND_ID -> Walmart's; BRAND_CONFLICT when the two
+--             listings' brand FAMILIES differ (phase 2: Kroger 'Coca-Cola' and
+--             Walmart 'Diet Coke' share a family and no longer conflict);
+--             IS_SUB_BRAND_DIFFERENCE marks same family, different sub-brand
 --   category  Kroger primary common category -> Walmart's; CATEGORY_CONFLICT when both exist and differ
 --   size      the listing with PARSE_CONFIDENCE 'high', Kroger first; else Kroger, else Walmart
 -- Conflicts are the stewardship queue md_review_product_conflicts.
@@ -26,6 +33,7 @@ with listings as (
         PRODUCT_NAME,
         BRAND_ID,
         BRAND,
+        BRAND_FAMILY_ID,
         PRIMARY_COMMON_CATEGORY,
         IS_GROCERY,
         IS_FOOD,
@@ -84,6 +92,8 @@ rolled as (
         max(iff(RETAILER = 'walmart', BRAND_ID, null)) as WALMART_BRAND_ID,
         max(iff(RETAILER = 'kroger', BRAND, null)) as KROGER_BRAND,
         max(iff(RETAILER = 'walmart', BRAND, null)) as WALMART_BRAND,
+        max(iff(RETAILER = 'kroger', BRAND_FAMILY_ID, null)) as KROGER_BRAND_FAMILY_ID,
+        max(iff(RETAILER = 'walmart', BRAND_FAMILY_ID, null)) as WALMART_BRAND_FAMILY_ID,
         max(iff(RETAILER = 'kroger', PRIMARY_COMMON_CATEGORY, null)) as KROGER_CATEGORY,
         max(iff(RETAILER = 'walmart', PRIMARY_COMMON_CATEGORY, null)) as WALMART_CATEGORY,
         boolor_agg(IS_GROCERY) as IS_GROCERY,
@@ -106,8 +116,12 @@ select
     end as NAME_SOURCE,
     coalesce(r.KROGER_BRAND_ID, r.WALMART_BRAND_ID) as BRAND_ID,
     coalesce(r.KROGER_BRAND, r.WALMART_BRAND) as BRAND_NAME,
+    coalesce(r.KROGER_BRAND_FAMILY_ID, r.WALMART_BRAND_FAMILY_ID) as BRAND_FAMILY_ID,
+    r.KROGER_BRAND_FAMILY_ID is not null and r.WALMART_BRAND_FAMILY_ID is not null
+        and r.KROGER_BRAND_FAMILY_ID <> r.WALMART_BRAND_FAMILY_ID as BRAND_CONFLICT,
     r.KROGER_BRAND_ID is not null and r.WALMART_BRAND_ID is not null
-        and r.KROGER_BRAND_ID <> r.WALMART_BRAND_ID as BRAND_CONFLICT,
+        and r.KROGER_BRAND_ID <> r.WALMART_BRAND_ID
+        and r.KROGER_BRAND_FAMILY_ID = r.WALMART_BRAND_FAMILY_ID as IS_SUB_BRAND_DIFFERENCE,
     coalesce(r.KROGER_CATEGORY, r.WALMART_CATEGORY) as PRIMARY_COMMON_CATEGORY,
     r.KROGER_CATEGORY is not null and r.WALMART_CATEGORY is not null
         and r.KROGER_CATEGORY <> r.WALMART_CATEGORY as CATEGORY_CONFLICT,
