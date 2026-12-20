@@ -26,7 +26,7 @@ CREATE WAREHOUSE IF NOT EXISTS GROCERY_OPS_WH
 -- Ops budget: 2 credits/month. Suspend only at 100% so the sensors never blind
 -- themselves early; 75/90 notify.
 CREATE RESOURCE MONITOR IF NOT EXISTS GROCERY_OPS_MONITOR
-    WITH CREDIT_QUOTA = 2 FREQUENCY = MONTHLY START_TIMESTAMP = IMMEDIATELY
+    WITH CREDIT_QUOTA = 5 FREQUENCY = MONTHLY START_TIMESTAMP = IMMEDIATELY
     TRIGGERS ON 75 PERCENT DO NOTIFY ON 90 PERCENT DO NOTIFY ON 100 PERCENT DO SUSPEND;
 ALTER WAREHOUSE GROCERY_OPS_WH SET RESOURCE_MONITOR = GROCERY_OPS_MONITOR;
 
@@ -364,7 +364,7 @@ USING (SELECT * FROM VALUES
     -- cost
     ('warehouse_daily_spike','cost',        'V_CHECK_COST_WAREHOUSE',        3,     6, 48,  'budget',            'cost_spike',            'Credits yesterday divided by max(28-day p90, 0.05): a multiple. Credits themselves are in observed.credits_yesterday'),
     ('service_daily_spike',  'cost',        'V_CHECK_COST_SERVICE',          3,     6, 48,  'budget',            'cost_spike',            'Serverless/AI/Trust Center credits yesterday divided by max(28-day p90, 0.05): a multiple. Credits are in observed.credits_yesterday'),
-    ('monthly_projection',   'cost',        'V_CHECK_COST_PROJECTION',      90,   100, 72,  'budget',            'cost_spike',            'Projected month-end credits as a PERCENT of the subject''s own quota (TOTAL 20, GROCERY_COMPUTE_MONITOR 8, GROCERY_AGENT_MONITOR 10, GROCERY_OPS_MONITOR 2). Credits are in observed.*_credits'),
+    ('monthly_projection',   'cost',        'V_CHECK_COST_PROJECTION',      90,   100, 72,  'budget',            'cost_spike',            'Projected month-end credits as a PERCENT of the subject''s own quota (TOTAL 20, GROCERY_COMPUTE_MONITOR 8, GROCERY_AGENT_MONITOR 10, GROCERY_OPS_MONITOR 5). Credits are in observed.*_credits'),
     ('resource_monitor_used','cost',        'V_CHECK_MONITORS',             75,    90, 72,  'budget',            'cost_spike',            'Resource monitor PERCENT of quota used this month; credits in observed.used'),
     ('agent_token_budget',   'cost',        'V_CHECK_AGENT_TOKENS',         80,   100, 72,  'budget',            'cost_spike',            'Ops agents month-to-date tokens as % of MODEL_POLICY monthly budget'),
     -- performance
@@ -479,6 +479,12 @@ END;
 $$;
 
 -- Registry status: last run per component, from OPS_RUN
+-- Task runs of the last 21 days, overwritten by SP_RUN_SENSORS from ACCOUNT_USAGE.TASK_HISTORY (2026-12-20)
+CREATE TABLE IF NOT EXISTS GROCERYDBTPROJECT.GROCERY_OPS.OPS_TASK_HISTORY (
+    DATABASE_NAME VARCHAR, SCHEMA_NAME VARCHAR, NAME VARCHAR, STATE VARCHAR, ERROR_MESSAGE VARCHAR,
+    SCHEDULED_TIME TIMESTAMP_LTZ, QUERY_START_TIME TIMESTAMP_LTZ, COMPLETED_TIME TIMESTAMP_LTZ
+);
+
 CREATE OR REPLACE VIEW GROCERYDBTPROJECT.GROCERY_OPS.V_REGISTRY_STATUS AS
 -- Last run per component. Agents and sensors log OPS_RUN rows under their own name; tasks never did, so
 -- (fixed 2026-11-29) a task's last run comes from ACCOUNT_USAGE.TASK_HISTORY matched on RUNTIME_OBJECT.
@@ -490,7 +496,7 @@ WITH ops_runs AS (
     SELECT DATABASE_NAME || '.' || SCHEMA_NAME || '.' || NAME AS RUNTIME_OBJECT,
            MAX(COALESCE(COMPLETED_TIME, QUERY_START_TIME)) AS LAST_RUN_AT,
            LOWER(MAX_BY(STATE, COALESCE(COMPLETED_TIME, QUERY_START_TIME))) AS LAST_STATUS
-    FROM SNOWFLAKE.ACCOUNT_USAGE.TASK_HISTORY
+    FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_TASK_HISTORY
     WHERE DATABASE_NAME = 'GROCERYDBTPROJECT' AND STATE IN ('SUCCEEDED', 'FAILED', 'FAILED_AND_AUTO_SUSPENDED', 'CANCELLED')
       AND SCHEDULED_TIME >= DATEADD(day, -21, CURRENT_TIMESTAMP())
     GROUP BY 1

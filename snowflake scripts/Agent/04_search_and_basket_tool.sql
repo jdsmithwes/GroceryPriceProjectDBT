@@ -15,7 +15,8 @@
 --      table, its change tracking and the service binding intact).
 --   2. PRODUCT_SEARCH — Cortex Search service (fuzzy lookup by name/brand/size/
 --      category, both retailers). Serving cost is per GB indexed per hour;
---      15k short rows is a few MB — negligible. TARGET_LAG 1 day.
+--      15k short rows is a few MB — negligible. The Sunday task refreshes
+--      the index on demand; TARGET_LAG 8 days is a backstop.
 --   3. SP_COMPARE_BASKET — the agent's basket tool: resolves each item at each
 --      retailer through the search service, prices it at Walmart and every
 --      Kroger store (optionally the nearest stores to a ZIP), and returns per-
@@ -48,7 +49,7 @@ CREATE OR REPLACE CORTEX SEARCH SERVICE GROCERYDBTPROJECT.GROCERY_SEMANTIC.PRODU
     ON SEARCH_TEXT
     ATTRIBUTES RETAILER, PRIMARY_COMMON_CATEGORY, PRODUCT_TYPE, IS_FOOD, IS_STORE_BRAND, HAS_EXACT_MATCH
     WAREHOUSE = GROCERY_AGENT_WH
-    TARGET_LAG = '1 day'
+    TARGET_LAG = '8 days'
     COMMENT = 'Fuzzy product lookup for the grocery value agent: name + brand + size + category over both retailers. Filter on RETAILER / IS_FOOD; join hits to the marts by PRODUCT_KEY.'
 AS SELECT * FROM GROCERYDBTPROJECT.GROCERY_SEMANTIC.PRODUCT_SEARCH_SOURCE;
 
@@ -264,7 +265,7 @@ ALTER TASK GROCERYDBTPROJECT.GROCERY_ML.TASK_WEEKLY_PRICE_FORECAST SUSPEND;
 CREATE OR REPLACE TASK GROCERYDBTPROJECT.GROCERY_ML.TASK_WEEKLY_PRICE_FORECAST
     WAREHOUSE = GROCERY_ML_WH
     SCHEDULE = 'USING CRON 0 6 * * SUN America/New_York'
-    COMMENT = 'Weekly: refresh price series (and its upstream chain), retrain + forecast the scoped products, refresh buy recommendations, label new products, refill the product search table, check price and basket watches'
+    COMMENT = 'Weekly: refresh price series (and its upstream chain), retrain + forecast the scoped products. The rest runs in TASK_WEEKLY_AFTER_FORECAST'
 AS
 EXECUTE IMMEDIATE $$
 BEGIN
@@ -273,6 +274,18 @@ BEGIN
         'GROCERYDBTPROJECT.GROCERY_MARTS.DBT_FCT_PRODUCT_PRICE_WEEKLY_SERIES',
         'GROCERYDBTPROJECT.GROCERY_ML', 6, 8,
         'GROCERYDBTPROJECT.GROCERY_MARTS.DBT_DIM_FORECAST_SCOPE');
+END;
+$$;
+
+-- Everything after the model runs on the X-Small COMPUTE_WH (2026-12-20): these steps used to hold the Medium
+-- ML warehouse (4x the credits per second) while they refreshed tables and the search index.
+CREATE OR REPLACE TASK GROCERYDBTPROJECT.GROCERY_ML.TASK_WEEKLY_AFTER_FORECAST
+    WAREHOUSE = COMPUTE_WH
+    COMMENT = 'Sunday, after the forecast: buy recommendations, product labels, master data history, search table and index, price and basket watches'
+    AFTER GROCERYDBTPROJECT.GROCERY_ML.TASK_WEEKLY_PRICE_FORECAST
+AS
+EXECUTE IMMEDIATE $$
+BEGIN
     ALTER DYNAMIC TABLE GROCERYDBTPROJECT.GROCERY_MARTS.DBT_FCT_BUY_RECOMMENDATION REFRESH;
     ALTER DYNAMIC TABLE GROCERYDBTPROJECT.GROCERY_MARTS.DBT_DIM_PRODUCT REFRESH;
     -- label new food products (03_product_types.sql), then refresh so the
@@ -281,16 +294,22 @@ BEGIN
     ALTER DYNAMIC TABLE GROCERYDBTPROJECT.GROCERY_MARTS.DBT_DIM_PRODUCT REFRESH;
     -- master data history (Snowflake Scripts/Master Data/01_master_data_history.sql):
     -- refresh the golden record, then record what changed this week
+    ALTER DYNAMIC TABLE GROCERYDBTPROJECT.GROCERY_MARTS.DBT_DIM_PRODUCT_DIET REFRESH;  -- reads the new product types
     ALTER DYNAMIC TABLE GROCERYDBTPROJECT.GROCERY_MARTS.DBT_DIM_PRODUCT_MASTER REFRESH;
     CALL GROCERYDBTPROJECT.GROCERY_MARTS.SP_SNAPSHOT_MASTER_DATA();
     INSERT OVERWRITE INTO GROCERYDBTPROJECT.GROCERY_SEMANTIC.PRODUCT_SEARCH_SOURCE
     SELECT * FROM GROCERYDBTPROJECT.GROCERY_SEMANTIC.DBT_SEARCH_PRODUCT_INDEX;
+    ALTER CORTEX SEARCH SERVICE GROCERYDBTPROJECT.GROCERY_SEMANTIC.PRODUCT_SEARCH REFRESH;
     -- price watches (06_state_layer.sql): raise alerts on the new week's prices
     CALL GROCERYDBTPROJECT.GROCERY_APP.SP_CHECK_PRICE_WATCHES();
     -- basket watches (07_basket_watch.sql): good-time-to-buy alerts + one email
     CALL GROCERYDBTPROJECT.GROCERY_APP.SP_CHECK_BASKET_WATCHES();
 END;
 $$;
+-- CREATE OR REPLACE drops grants; without MONITOR the ops alert cannot see a failed run
+GRANT MONITOR ON TASK GROCERYDBTPROJECT.GROCERY_ML.TASK_WEEKLY_PRICE_FORECAST TO ROLE GROCERY_OPS_ROLE;
+GRANT MONITOR ON TASK GROCERYDBTPROJECT.GROCERY_ML.TASK_WEEKLY_AFTER_FORECAST TO ROLE GROCERY_OPS_ROLE;
+ALTER TASK GROCERYDBTPROJECT.GROCERY_ML.TASK_WEEKLY_AFTER_FORECAST RESUME;
 ALTER TASK GROCERYDBTPROJECT.GROCERY_ML.TASK_WEEKLY_PRICE_FORECAST RESUME;
 
 GRANT USAGE ON CORTEX SEARCH SERVICE GROCERYDBTPROJECT.GROCERY_SEMANTIC.PRODUCT_SEARCH TO ROLE GROCERY_AGENT_USER;

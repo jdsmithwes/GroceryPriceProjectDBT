@@ -193,6 +193,9 @@ DECLARE
     model_task    VARCHAR; model VARCHAR; fallback VARCHAR; max_tokens NUMBER; budget_s NUMBER; monthly_budget NUMBER; policy_enabled BOOLEAN;
     prompt_version VARCHAR; instructions VARCHAR; tools VARIANT;
     tokens_mtd    NUMBER;
+    agent_mode    VARCHAR := 'normal';  -- OPS_SETTING agent_mode: throttled | normal (2026-12-20)
+    new_crit      NUMBER := 0;       -- open CRITs no email has covered yet
+    ran_this_month NUMBER := 0;
     context       VARIANT; request VARCHAR; response VARIANT;
     answer        VARCHAR; in_tok NUMBER; out_tok NUMBER;
     max_sev       VARCHAR := 'OK';
@@ -223,7 +226,9 @@ BEGIN
         UPDATE GROCERYDBTPROJECT.GROCERY_OPS.OPS_RUN SET STATUS = 'skipped', ENDED_AT = CURRENT_TIMESTAMP(), ERROR = 'disabled in MODEL_POLICY/AGENT_REGISTRY' WHERE RUN_ID = :run_id;
         RETURN OBJECT_CONSTRUCT('skipped', 'disabled');
     END IF;
-    SELECT COALESCE(SUM(INPUT_TOKENS + OUTPUT_TOKENS), 0) INTO :tokens_mtd FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_RUN WHERE AGENT_NAME = :agent_name AND STARTED_AT >= DATE_TRUNC(month, CURRENT_DATE());
+    SELECT COALESCE(SUM(INPUT_TOKENS + OUTPUT_TOKENS), 0) INTO :tokens_mtd FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_RUN WHERE AGENT_NAME = :agent_name
+       AND COALESCE(MODEL, :model) = :model   -- the digest shares agent_supervisor but has its own budget: daily Sonnet tokens must not block it (2026-12-20)
+       AND STARTED_AT >= DATE_TRUNC(month, CURRENT_DATE());
     IF (tokens_mtd >= monthly_budget) THEN
         INSERT INTO GROCERYDBTPROJECT.GROCERY_OPS.OPS_EVENT (DOMAIN, CHECK_NAME, SEVERITY, FINGERPRINT, SUBJECT, MESSAGE, SOURCE, PERIOD_TS, RUN_ID)
         VALUES ('cost', 'agent_token_budget', 'WARN', 'agent_token_budget|' || :agent_name || '|' || TO_VARCHAR(CURRENT_DATE(), 'YYYY-MM'), :agent_name, :agent_name || ' skipped: monthly token budget exhausted (' || :tokens_mtd || ' of ' || :monthly_budget || ')', 'agent', CURRENT_TIMESTAMP(), :run_id);
@@ -253,6 +258,33 @@ BEGIN
         UPDATE GROCERYDBTPROJECT.GROCERY_OPS.OPS_RUN SET STATUS = 'skipped', ENDED_AT = CURRENT_TIMESTAMP(), MAX_SEVERITY = :max_sev,
                ERROR = IFF(:max_sev = 'OK', 'no open findings', 'nothing new since last run (' || :last_run_at::STRING || ') and no un-acked CRIT') WHERE RUN_ID = :run_id;
         RETURN OBJECT_CONSTRUCT('skipped', IFF(:max_sev = 'OK', 'no open findings', 'nothing new since last run'), 'domain', :DOMAIN, 'max_severity', :max_sev);
+    END IF;
+
+    -- throttle (2026-12-20): with OPS_SETTING agent_mode = 'throttled' a daily agent runs only for an open CRIT
+    -- that no email has covered and that is not a repeat of the same check + subject within 7 days. Whoever emails
+    -- first marks the finding, so one incident gives one agent run, not domain agent + supervisor. An over-budget
+    -- CRIT used to wake the cost agent and the supervisor every day, adding to the spend it reported. WARNs wait
+    -- for the Sunday digest, which always runs; the improvement agent runs once a month. Hard failures still email
+    -- from the alerts. Undo: UPDATE OPS_SETTING SET VALUE = 'normal' WHERE KEY = 'agent_mode'.
+    SELECT COALESCE(MAX(VALUE), 'normal') INTO :agent_mode FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_SETTING WHERE KEY = 'agent_mode';
+    IF (:agent_mode = 'throttled' AND :MODE <> 'digest') THEN
+        IF (:DOMAIN = 'improvement') THEN
+            SELECT COUNT(*) INTO :ran_this_month FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_RUN
+             WHERE AGENT_NAME = :agent_name AND STATUS = 'success' AND STARTED_AT >= DATE_TRUNC(month, CURRENT_DATE());
+        ELSE
+            SELECT COUNT(*) INTO :new_crit FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_EVENT e
+             WHERE e.STATUS = 'open' AND e.SEVERITY = 'CRIT' AND e.EMAILED_AT IS NULL AND e.SOURCE IN ('sensor', 'alert')
+               AND (:DOMAIN = 'supervisor' OR e.DOMAIN = :DOMAIN)
+               AND NOT EXISTS (SELECT 1 FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_EVENT p
+                                WHERE p.CHECK_NAME = e.CHECK_NAME AND COALESCE(p.SUBJECT, '-') = COALESCE(e.SUBJECT, '-') AND p.EVENT_ID <> e.EVENT_ID
+                                  AND p.SEVERITY = 'CRIT' AND p.EMAILED_AT IS NOT NULL
+                                  AND p.FIRST_SEEN_AT < e.FIRST_SEEN_AT AND p.FIRST_SEEN_AT >= DATEADD(day, -7, e.FIRST_SEEN_AT));
+        END IF;
+        IF ((:DOMAIN = 'improvement' AND :ran_this_month > 0) OR (:DOMAIN <> 'improvement' AND :new_crit = 0)) THEN
+            UPDATE GROCERYDBTPROJECT.GROCERY_OPS.OPS_RUN SET STATUS = 'skipped', ENDED_AT = CURRENT_TIMESTAMP(), MAX_SEVERITY = :max_sev,
+                   ERROR = IFF(:DOMAIN = 'improvement', 'throttled: already ran this month', 'throttled: no new CRIT; open findings wait for the Sunday digest') WHERE RUN_ID = :run_id;
+            RETURN OBJECT_CONSTRUCT('skipped', 'throttled', 'domain', :DOMAIN, 'max_severity', :max_sev);
+        END IF;
     END IF;
 
     -- the cost agents need the spend breakdown every time: compute it once here instead of a tool round-trip
@@ -404,7 +436,10 @@ BEGIN
         LET email_sev VARCHAR := IFF(:MODE = 'digest', 'DIGEST', :max_sev);
         LET email_title VARCHAR := IFF(:MODE = 'digest', 'weekly report ', '') || TO_VARCHAR(CURRENT_DATE());
         CALL GROCERYDBTPROJECT.GROCERY_OPS.SP_SEND_OPS_EMAIL(:DOMAIN, :email_sev, :email_title, :body) INTO :emailed;
-        UPDATE GROCERYDBTPROJECT.GROCERY_OPS.OPS_EVENT SET EMAILED_AT = CURRENT_TIMESTAMP() WHERE STATUS = 'open' AND EMAILED_AT IS NULL AND (:DOMAIN IN ('supervisor', 'improvement') OR DOMAIN = :DOMAIN);
+        -- only when the email left: the throttle retries a CRIT until one email has covered it (2026-12-20)
+        IF (emailed) THEN
+            UPDATE GROCERYDBTPROJECT.GROCERY_OPS.OPS_EVENT SET EMAILED_AT = CURRENT_TIMESTAMP() WHERE STATUS = 'open' AND EMAILED_AT IS NULL AND (:DOMAIN IN ('supervisor', 'improvement') OR DOMAIN = :DOMAIN);
+        END IF;
     END IF;
 
     UPDATE GROCERYDBTPROJECT.GROCERY_OPS.OPS_RUN
@@ -431,7 +466,7 @@ $$;
 ------------------------------------------------------------------------------
 CREATE OR REPLACE TASK GROCERYDBTPROJECT.GROCERY_OPS.TASK_OPS_DAILY
     WAREHOUSE = GROCERY_OPS_WH SCHEDULE = 'USING CRON 0 7 * * * America/New_York' QUERY_TAG = 'grocery:ops:daily'
-    COMMENT = 'Daily 07:00 ET: all sensors, then quality, cost, performance agents, then the supervisor'
+    COMMENT = 'Daily 07:00 ET: all sensors; an agent runs only for a new CRIT (OPS_SETTING agent_mode = throttled)'
 AS EXECUTE IMMEDIATE $$
 BEGIN
     CALL GROCERYDBTPROJECT.GROCERY_OPS.SP_RUN_SENSORS('all');

@@ -1,16 +1,15 @@
--- Keeps target_lag='24 hours' on purpose: this table has no dynamic-table consumer (only tests
--- read it), and a 'downstream' lag with no downstream dynamic table would never refresh.
+-- No dynamic-table consumer (only tests read it), so SP_REFRESH_MARTS refreshes it by name.
 {{ config(
     materialized='dynamic_table',
-    target_lag='24 hours',
+    target_lag='downstream',
     snowflake_warehouse='COMPUTE_WH',
     refresh_mode='FULL'
 ) }}
 
 -- Materialized as a dynamic table (not view): same reasoning as
 -- int_kroger_price_history — 12 queries/7 days measured at ~1.19s and
--- ~121MB scanned each as a view. Refreshes itself within 24h of new RAW
--- data; FULL refresh for the same every-partition-changes-weekly reason.
+-- ~121MB scanned each as a view. Refreshed by SP_REFRESH_MARTS after
+-- each load; FULL refresh for the same every-partition-changes-weekly reason.
 --
 -- Companion to int_kroger_price_history: tracks SPANS where a product
 -- had NEITHER a PRICE_REGULAR NOR a PRICE_PROMO at a given

@@ -506,17 +506,22 @@ END;
 $$;
 
 -- Every 3 h, serverless like the other alerts: billed guest spend at/over the cap and access not yet closed.
--- 2026-11-29: was hourly (2.4 credits in 30 days). The ACCOUNT_USAGE read now runs only when a guest
--- session started in the last 4 h; a session is capped at 0.25 credit, so 3 h of lag cannot breach the cap.
+-- 2026-12-20: the condition only asks "did a guest start a session in the last 4 h and is access still open?".
+-- The ACCOUNT_USAGE read (V_CHECK_GUEST_SPEND) moved into the action: inside the condition it was compiled on
+-- every check and cost 1.3 credits in 20 days with no guests at all. A session is capped at 0.25 credit, so
+-- 3 h of lag cannot breach the weekly cap.
 CREATE OR REPLACE ALERT GROCERYDBTPROJECT.GROCERY_OPS.ALERT_GUEST_BUDGET
     SCHEDULE = '180 minute'
-    IF (EXISTS (SELECT 1
-                FROM (SELECT 1 AS recent FROM GROCERYDBTPROJECT.GROCERY_APP.GUEST_SESSION
-                      WHERE STARTED_AT >= DATEADD(hour, -4, CURRENT_TIMESTAMP()) LIMIT 1) g
-                WHERE EXISTS (SELECT 1 FROM GROCERYDBTPROJECT.GROCERY_OPS.V_CHECK_GUEST_SPEND WHERE SEVERITY = 'CRIT'
-                                AND NOT EXISTS (SELECT 1 FROM GROCERYDBTPROJECT.GROCERY_APP.GUEST_SETTING
-                                                WHERE KEY = 'access_disabled_until' AND TRY_TO_TIMESTAMP_TZ(VALUE) > CURRENT_TIMESTAMP()))))
-    THEN CALL GROCERYDBTPROJECT.GROCERY_OPS.SP_GUEST_BUDGET_TRIP();
+    IF (EXISTS (SELECT 1 FROM GROCERYDBTPROJECT.GROCERY_APP.GUEST_SESSION
+                WHERE STARTED_AT >= DATEADD(hour, -4, CURRENT_TIMESTAMP())
+                  AND NOT EXISTS (SELECT 1 FROM GROCERYDBTPROJECT.GROCERY_APP.GUEST_SETTING
+                                  WHERE KEY = 'access_disabled_until' AND TRY_TO_TIMESTAMP_TZ(VALUE) > CURRENT_TIMESTAMP())))
+    THEN
+        BEGIN
+            IF (EXISTS (SELECT 1 FROM GROCERYDBTPROJECT.GROCERY_OPS.V_CHECK_GUEST_SPEND WHERE SEVERITY = 'CRIT')) THEN
+                CALL GROCERYDBTPROJECT.GROCERY_OPS.SP_GUEST_BUDGET_TRIP();
+            END IF;
+        END;
 
 GRANT OWNERSHIP ON VIEW GROCERYDBTPROJECT.GROCERY_OPS.V_CHECK_GUEST_SPEND TO ROLE GROCERY_OPS_ROLE COPY CURRENT GRANTS;
 GRANT OWNERSHIP ON PROCEDURE GROCERYDBTPROJECT.GROCERY_OPS.SP_GUEST_BUDGET_TRIP() TO ROLE GROCERY_OPS_ROLE COPY CURRENT GRANTS;

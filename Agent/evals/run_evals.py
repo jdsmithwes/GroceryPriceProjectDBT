@@ -178,12 +178,19 @@ def main() -> int:
     # one row per question in GROCERY_APP.AGENT_RUN_LOG (SOURCE = eval) so the
     # ops layer's eval_score sensor can trend the score without this file
     try:
-        cur = conn.cursor()
-        cur.executemany(
-            "INSERT INTO GROCERYDBTPROJECT.GROCERY_APP.AGENT_RUN_LOG (SHOPPER_ID, SOURCE, QUESTION, TOOLS, LATENCY_MS, PASSED) "
-            "SELECT CURRENT_USER(), 'eval', %s, %s, %s, %s",
-            [(r["id"] + ": " + next(q["question"] for q in questions if q["id"] == r["id"]), json.dumps(r["tools"]), int(r["seconds"] * 1000), bool(r["pass"])) for r in results],
-        )
+        # One INSERT ... SELECT over a bound VALUES list. executemany() cannot
+        # batch an INSERT ... SELECT (connector error 252001 "Failed to rewrite
+        # multi-row insert"), which silently stopped eval logging after 2026-11-15.
+        rows = [(r["id"] + ": " + next(q["question"] for q in questions if q["id"] == r["id"]),
+                 json.dumps(r["tools"]), int(r["seconds"] * 1000), bool(r["pass"])) for r in results]
+        if rows:
+            cur = conn.cursor()
+            cur.execute(
+                "INSERT INTO GROCERYDBTPROJECT.GROCERY_APP.AGENT_RUN_LOG (SHOPPER_ID, SOURCE, QUESTION, TOOLS, LATENCY_MS, PASSED) "
+                "SELECT CURRENT_USER(), 'eval', column1, column2, column3, column4 FROM VALUES "
+                + ", ".join(["(%s, %s, %s, %s)"] * len(rows)),
+                [v for row in rows for v in row],
+            )
         print(f"logged {len(results)} rows to GROCERY_APP.AGENT_RUN_LOG (source=eval)")
     except Exception as e:  # logging must never fail the eval
         print(f"could not log to AGENT_RUN_LOG: {e}")

@@ -37,6 +37,11 @@ models:
     intermediate:
       +materialized: view
       +schema: intermediate
+    # Dynamic tables use target_lag='downstream': nothing schedules them, so
+    # COMPUTE_WH wakes only when a refresh is asked for (2026-12-20). New data
+    # lands Fri and Sat; GROCERY_ML.TASK_REFRESH_MARTS calls
+    # GROCERY_MARTS.SP_REFRESH_MARTS() Sat and Sun 05:30 ET. Call it yourself
+    # after a manual load. A new dynamic table in GROCERY_MARTS is picked up.
     marts:
       +materialized: table
       +schema: marts

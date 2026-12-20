@@ -30,7 +30,7 @@ security model over all of it**.
 
 | Role in LTAP | Databricks | Snowflake | Status in this project |
 |---|---|---|---|
-| Analytical context | Delta tables, materialized views | Dynamic tables (`GROCERY_MARTS`) | Built. 17 dynamic tables, 24h lag, self-refreshing |
+| Analytical context | Delta tables, materialized views | Dynamic tables (`GROCERY_MARTS`) | Built. 19 dynamic tables, refreshed on demand after each weekend load |
 | Business meaning for agents | Unity Catalog metric views | **Semantic views** (`GROCERY_SEMANTIC.DBT_SV_GROCERY_PRICING`) | Built. 10 logical tables, 9 verified queries, dbt-managed |
 | Retrieval | Vector Search | **Cortex Search** (`PRODUCT_SEARCH`) | Built |
 | Agent runtime | Mosaic AI Agent Framework / Genie | **Cortex Agents** + Snowflake Intelligence | Built (`GROCERY_VALUE_AGENT`) |

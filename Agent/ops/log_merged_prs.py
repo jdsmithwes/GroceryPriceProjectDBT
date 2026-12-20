@@ -20,12 +20,13 @@ from datetime import datetime, timedelta, timezone
 import snowflake.connector
 
 AREA_RULES = [  # first match wins; keyword -> area
+    ("master data", "quality"),  # before the ops words: master data PRs mention sensors too
     ("guest", "guest"), ("login", "guest"), ("reminder", "guest"),
     ("deals", "product"), ("streamlit", "product"), ("app:", "product"), ("agent:", "product"),
     ("improvement", "improvement"), ("cost", "cost"), ("budget", "cost"),
     ("ops", "ops"), ("sensor", "ops"), ("alert", "ops"), ("control plane", "ops"), ("watcher", "ops"), ("supervisor", "ops"),
     ("ingest", "ingestion"), ("schedule", "ingestion"), ("pipe", "ingestion"),
-    ("dbt", "quality"), ("model", "quality"), ("test", "quality"), ("freshness", "quality"), ("master data", "quality"), ("brand", "quality"),
+    ("dbt", "quality"), ("model", "quality"), ("test", "quality"), ("freshness", "quality"), ("brand", "quality"),
     ("doc", "docs"), ("readme", "docs"), ("hygiene", "docs"),
 ]
 
