@@ -257,7 +257,7 @@ December was projecting 82 credits against 20. Dec 1-20 by source:
 
 | Source | Credits | Status |
 |---|---|---|
-| `N8N_WH` (n8n workflow on `MINERVA_AGENTIC`, not this project) | 26.2 | stopped Dec 13; the warehouse has no resource monitor |
+| `N8N_WH` (n8n workflow on `MINERVA_AGENTIC`, not this project) | 26.2 | stopped Dec 13; capped at 5 credits a month by `N8N_MONITOR` since Dec 20 |
 | Workspace containers | 9.8 | stopped Dec 5 |
 | Ops warehouse | 6.7 | throttled |
 | Ops agent tokens | 4.7 | throttled |
