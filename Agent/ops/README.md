@@ -25,13 +25,13 @@ whitelist of actions (`03_autonomy.sql`, not yet written) can run, gated by
 | Component | Object | Schedule (ET) | Model |
 |---|---|---|---|
 | Sensors | `GROCERY_OPS.SP_RUN_SENSORS(domain)` + 25 `V_CHECK_*` views | with every task below | none (SQL) |
-| Hourly alerts | `ALERT_INGESTION_RUN`, `ALERT_TASK_FAILED`, `ALERT_BUDGET` (serverless) | hourly | none |
+| Alerts | `ALERT_INGESTION_RUN` (Sat/Sun every 6 h), `ALERT_TASK_FAILED` (every 6 h), `ALERT_BUDGET` (daily 07:30), serverless | see left | none |
 | Ingestion agent | `SP_RUN_AGENT('ingestion')` | Fri 23:30, Sat 16:00, Sun 09:00 | Haiku 5.5 |
-| Data quality & validation agent | `SP_RUN_AGENT('quality')` | daily 07:00, Sun 09:00 | Sonnet 5.5 |
-| Cost monitoring agent | `SP_RUN_AGENT('cost')` | daily 07:00 | Haiku 5.5 |
-| Job performance & observability agent | `SP_RUN_AGENT('performance')` | daily 07:00 | Sonnet 5.5 |
+| Data quality & validation agent | `SP_RUN_AGENT('quality')` | daily 07:00, Sun 09:00, only for a new CRIT | Sonnet 5.5 |
+| Cost monitoring agent | `SP_RUN_AGENT('cost')` | daily 07:00, only for a new CRIT | Haiku 5.5 |
+| Job performance & observability agent | `SP_RUN_AGENT('performance')` | daily 07:00, only for a new CRIT | Sonnet 5.5 |
 | Continuous improvement agent | `SP_RUN_AGENT('improvement')` — standing mandate (prompt v2, 2026-11-17): make the architecture cheaper and faster every week from evidence; calls `TOOL_GET_COST_HOTSPOTS` first (warehouse idle share, services, top queries, dynamic-table no-op refreshes, agent tokens, search, pipes, tasks, Fargate, guests); output CHEAPER / FASTER / CHECKLIST / WATCHLIST | Sun 09:00 | Opus 5.5 |
-| Supervisor | `SP_RUN_AGENT('supervisor')`, `('supervisor','digest')` on Sundays | daily 07:00, Sun 09:00 | Sonnet 5.5 / Opus 5.5 (digest) |
+| Supervisor | `SP_RUN_AGENT('supervisor')`, `('supervisor','digest')` on Sundays | daily 07:00 only for a new CRIT; Sun 09:00 always | Sonnet 5.5 / Opus 5.5 (digest) |
 | Tasks | `TASK_OPS_DAILY`, `TASK_OPS_FRI`, `TASK_OPS_SAT`, `TASK_OPS_WEEKLY` | as above | — |
 | Control plane, read | Snowsight dashboard **Grocery Ops** (tile SQL in `Agent/ops/dashboard_tiles.sql`) over `GROCERY_OPS.*` and the semantic view `GROCERY_OPS.SV_OPS` | on open | — |
 | Control plane, ask / change | Cortex Agent `GROCERY_OPS.GROCERY_OPS_AGENT` (Snowflake Intelligence); six mirror objects `GROCERY_OPS.AGENT_<DOMAIN>` on the Snowsight **AI & ML › Agents** page, kept in sync by `SP_SYNC_AGENT_OBJECTS()` | on demand | Sonnet 5.5 |
@@ -250,3 +250,34 @@ happened instead of re-deriving it from raw rows.
 - `01_governance.sql` section 5 — dbt still runs as ACCOUNTADMIN; required
   before any autonomy is enabled.
 - `record_run.py` Fargate minutes; `__sources.yml` freshness thresholds.
+
+## Spend throttle (2026-12-20)
+
+December was projecting 82 credits against 20. Dec 1-20 by source:
+
+| Source | Credits | Status |
+|---|---|---|
+| `N8N_WH` (n8n workflow on `MINERVA_AGENTIC`, not this project) | 26.2 | stopped Dec 13; the warehouse has no resource monitor |
+| Workspace containers | 9.8 | stopped Dec 5 |
+| Ops warehouse | 6.7 | throttled |
+| Ops agent tokens | 4.7 | throttled |
+| Serverless alerts | 2.5 | retimed |
+
+The ops share was a loop: an open over-budget CRIT woke the cost agent and the
+supervisor every day, and a false latency CRIT woke the performance agent.
+
+- **Agents**: `OPS_SETTING.agent_mode = 'throttled'`. A daily agent runs only for
+  a CRIT no email has covered and that did not already fire in the last 7 days.
+  WARNs wait for the Sunday digest, which always runs. The improvement agent
+  runs once a month. Undo with
+  `UPDATE GROCERY_OPS.OPS_SETTING SET VALUE = 'normal' WHERE KEY = 'agent_mode'`.
+- **Digest budget bug**: daily supervisor tokens counted against the digest's
+  budget and would have silenced it on Dec 20. Budgets now count per model.
+- **Sensors**: one `TASK_HISTORY` scan per run (`OPS_TASK_HISTORY`) instead of
+  one per view; `agent_latency_p95` measures shopper queries only.
+- **Alerts**: missing-run check on weekends only, budget check daily, guest
+  spend read only after a guest session.
+- **Warehouse**: `GROCERY_OPS_WH` on Generation 1, monitor quota 5 (was 10).
+- **Emails**: a finding counts as emailed only when the email was sent.
+
+Switches: `Snowflake Scripts/Ops/10_cost_throttle.sql`.

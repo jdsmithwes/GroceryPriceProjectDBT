@@ -428,7 +428,7 @@ WITH grp_credits AS (
     FROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY WHERE START_TIME >= DATE_TRUNC(month, CURRENT_DATE()) GROUP BY 1
     UNION ALL
     SELECT 'TOTAL', SUM(CREDITS_USED) FROM SNOWFLAKE.ACCOUNT_USAGE.METERING_DAILY_HISTORY WHERE USAGE_DATE >= DATE_TRUNC(month, CURRENT_DATE())
-), quotas AS (SELECT * FROM VALUES ('TOTAL', 20), ('GROCERY_COMPUTE_MONITOR', 8), ('GROCERY_AGENT_MONITOR', 10), ('GROCERY_OPS_MONITOR', 2) q (grp, quota)),
+), quotas AS (SELECT * FROM VALUES ('TOTAL', 20), ('GROCERY_COMPUTE_MONITOR', 8), ('GROCERY_AGENT_MONITOR', 10), ('GROCERY_OPS_MONITOR', 5) q (grp, quota)),
 rows_ AS (
     SELECT q.grp, q.quota, COALESCE(g.credits, 0) AS mtd_credits, DAY(CURRENT_DATE()) AS dom, DAY(LAST_DAY(CURRENT_DATE())) AS dim
     FROM quotas q LEFT JOIN grp_credits g ON g.grp = q.grp
@@ -440,7 +440,9 @@ SELECT 'monthly_projection' AS CHECK_NAME, r.grp AS SUBJECT, TO_VARCHAR(CURRENT_
        CASE WHEN r.dom < 3 THEN 'INFO'
             WHEN 100 * (r.mtd_credits / r.dom * r.dim) / r.quota >= c.CRIT_THRESHOLD THEN 'CRIT'
             WHEN 100 * (r.mtd_credits / r.dom * r.dim) / r.quota >= c.WARN_THRESHOLD THEN 'WARN' ELSE 'OK' END AS SEVERITY,
-       r.grp || ': ' || ROUND(r.mtd_credits, 1) || ' credits month-to-date, projecting ' || ROUND(r.mtd_credits / GREATEST(r.dom, 1) * r.dim, 1) || ' of ' || r.quota AS MESSAGE
+       r.grp || ': ' || ROUND(r.mtd_credits, 1) || ' credits month-to-date, projecting ' || ROUND(r.mtd_credits / GREATEST(r.dom, 1) * r.dim, 1) || ' of ' || r.quota
+       -- TOTAL is the whole account: say how much of it is not this project (2026-12-20: 26 of 53 was N8N_WH)
+       || IFF(r.grp = 'TOTAL', ' (whole account; ' || ROUND(COALESCE((SELECT credits FROM grp_credits WHERE grp = 'other'), 0), 1) || ' on warehouses outside the grocery project)', '') AS MESSAGE
 FROM rows_ r CROSS JOIN c;
 
 -- 2026-11-29: ACCOUNT_USAGE.RESOURCE_MONITORS stopped being readable from the owner's-rights procedure
@@ -465,8 +467,9 @@ FROM m, c;
 
 CREATE OR REPLACE VIEW GROCERYDBTPROJECT.GROCERY_OPS.V_CHECK_AGENT_TOKENS AS
 WITH u AS (
-    SELECT r.MODEL_TASK, SUM(COALESCE(o.INPUT_TOKENS, 0) + COALESCE(o.OUTPUT_TOKENS, 0)) AS tokens
+    SELECT IFF(o.AGENT_NAME = 'agent_supervisor' AND o.MODEL = d.MODEL, 'ops_digest', r.MODEL_TASK) AS MODEL_TASK, SUM(COALESCE(o.INPUT_TOKENS, 0) + COALESCE(o.OUTPUT_TOKENS, 0)) AS tokens
     FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_RUN o JOIN GROCERYDBTPROJECT.GROCERY_OPS.AGENT_REGISTRY r ON r.AGENT_NAME = o.AGENT_NAME
+    LEFT JOIN GROCERYDBTPROJECT.GROCERY_OPS.MODEL_POLICY d ON d.MODEL_TASK = 'ops_digest'
     WHERE o.KIND = 'agent' AND o.STARTED_AT >= DATE_TRUNC(month, CURRENT_DATE()) GROUP BY 1
 ), c AS (SELECT * FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_CHECK WHERE CHECK_NAME = 'agent_token_budget')
 SELECT 'agent_token_budget' AS CHECK_NAME, p.MODEL_TASK AS SUBJECT, TO_VARCHAR(CURRENT_DATE(), 'YYYY-MM') AS PERIOD_KEY, CURRENT_TIMESTAMP() AS PERIOD_TS,  -- month-scoped: PERIOD_KEY dedups, PERIOD_TS must stay recent
@@ -485,8 +488,9 @@ WHERE p.MODEL_TASK LIKE 'ops_%';
 CREATE OR REPLACE VIEW GROCERYDBTPROJECT.GROCERY_OPS.V_CHECK_TASKS AS
 WITH h AS (
     SELECT DATABASE_NAME || '.' || SCHEMA_NAME || '.' || NAME AS task_name, STATE, ERROR_MESSAGE, SCHEDULED_TIME, COMPLETED_TIME
-    -- ACCOUNT_USAGE (<= 45 min lag): the INFORMATION_SCHEMA table function does not accept a computed range inside a view
-    FROM SNOWFLAKE.ACCOUNT_USAGE.TASK_HISTORY
+    -- OPS_TASK_HISTORY: one ACCOUNT_USAGE scan per sensor run (SP_RUN_SENSORS), shared with V_REGISTRY_STATUS.
+    -- Each view used to scan ACCOUNT_USAGE itself: ~50 s per sensor, ~39 s per agent context (2026-12-20)
+    FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_TASK_HISTORY
     WHERE DATABASE_NAME = 'GROCERYDBTPROJECT' AND SCHEMA_NAME IN ('GROCERY_ML', 'GROCERY_OPS', 'GROCERY_DEV_OPS')
       AND SCHEDULED_TIME >= DATEADD(day, -8, CURRENT_TIMESTAMP()) AND STATE NOT IN ('SCHEDULED', 'EXECUTING')
 ), failed AS (
@@ -556,6 +560,9 @@ CREATE OR REPLACE VIEW GROCERYDBTPROJECT.GROCERY_OPS.V_CHECK_AGENT_WAREHOUSE AS
 WITH q AS (
     SELECT PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY TOTAL_ELAPSED_TIME) / 1000.0 AS p95_s, COUNT(*) AS n, COUNT_IF(EXECUTION_STATUS <> 'SUCCESS') AS failed
     FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY WHERE WAREHOUSE_NAME = 'GROCERY_AGENT_WH' AND START_TIME >= DATEADD(day, -7, CURRENT_TIMESTAMP())
+      -- shopper queries only: an open Streamlit session and the search index build run for minutes by design and
+      -- raised a false CRIT every day, waking the performance agent on 16 of 20 days (2026-12-20)
+      AND USER_NAME <> 'SYSTEM' AND QUERY_TYPE <> 'EXECUTE_STREAMLIT'
 ), l AS (
     SELECT AVG(AVG_QUEUED_LOAD) AS queued FROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_LOAD_HISTORY WHERE WAREHOUSE_NAME = 'GROCERY_AGENT_WH' AND START_TIME >= DATEADD(day, -7, CURRENT_TIMESTAMP())
 ), c1 AS (SELECT * FROM GROCERYDBTPROJECT.GROCERY_OPS.OPS_CHECK WHERE CHECK_NAME = 'agent_wh_queueing'),
@@ -569,7 +576,7 @@ UNION ALL
 SELECT 'agent_latency_p95', 'GROCERY_AGENT_WH', CURRENT_DATE()::VARCHAR, CURRENT_TIMESTAMP(),
        ROUND(COALESCE(q.p95_s, 0), 1), OBJECT_CONSTRUCT('p95_seconds', q.p95_s, 'queries_7d', q.n, 'failed', q.failed), OBJECT_CONSTRUCT('max_seconds_warn', c2.WARN_THRESHOLD, 'max_seconds_crit', c2.CRIT_THRESHOLD),
        CASE WHEN COALESCE(q.p95_s, 0) >= c2.CRIT_THRESHOLD THEN 'CRIT' WHEN COALESCE(q.p95_s, 0) >= c2.WARN_THRESHOLD THEN 'WARN' ELSE 'OK' END,
-       'p95 query time on GROCERY_AGENT_WH over 7 days: ' || ROUND(COALESCE(q.p95_s, 0), 1) || ' s (' || q.n || ' queries, ' || q.failed || ' failed)'
+       'p95 query time on GROCERY_AGENT_WH over 7 days: ' || ROUND(COALESCE(q.p95_s, 0), 1) || ' s (' || q.n || ' shopper queries, ' || COALESCE(q.failed, 0) || ' failed)'
 FROM q, c2;
 
 -- Search freshness comes from a metric the sensor procedure writes (DESCRIBE
@@ -650,6 +657,18 @@ BEGIN
         CHECK_NAME VARCHAR, SUBJECT VARCHAR, PERIOD_KEY VARCHAR, PERIOD_TS TIMESTAMP_TZ, METRIC_VALUE FLOAT,
         OBSERVED VARIANT, EXPECTED VARIANT, SEVERITY VARCHAR, MESSAGE VARCHAR
     );
+
+    -- task runs for V_CHECK_TASKS and V_REGISTRY_STATUS (kept from the previous run if the scan fails)
+    IF (:DOMAIN IN ('performance', 'supervisor', 'all')) THEN
+        BEGIN
+            INSERT OVERWRITE INTO GROCERYDBTPROJECT.GROCERY_OPS.OPS_TASK_HISTORY
+            SELECT DATABASE_NAME, SCHEMA_NAME, NAME, STATE, ERROR_MESSAGE, SCHEDULED_TIME, QUERY_START_TIME, COMPLETED_TIME
+            FROM SNOWFLAKE.ACCOUNT_USAGE.TASK_HISTORY
+            WHERE DATABASE_NAME = 'GROCERYDBTPROJECT' AND SCHEDULED_TIME >= DATEADD(day, -21, CURRENT_TIMESTAMP());
+        EXCEPTION WHEN OTHER THEN
+            INSERT INTO GROCERYDBTPROJECT.GROCERY_OPS.sensor_results VALUES ('task_failed_or_missed', 'sensor_error', CURRENT_DATE()::VARCHAR, CURRENT_TIMESTAMP(), NULL, NULL, NULL, 'WARN', 'TASK_HISTORY snapshot failed: ' || :SQLERRM);
+        END;
+    END IF;
 
     -- side metrics that views cannot compute themselves
     IF (:DOMAIN IN ('performance', 'all')) THEN

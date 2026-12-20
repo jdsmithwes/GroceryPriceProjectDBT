@@ -38,8 +38,9 @@ $$;
 
 -- 1. A scheduled ingestion run failed, or the Friday run is absent by Saturday 03:00 ET
 CREATE OR REPLACE ALERT GROCERYDBTPROJECT.GROCERY_OPS.ALERT_INGESTION_RUN
-    SCHEDULE = '60 minute'
-    -- Hourly: failed job-run rows in the last 24 h, or a due Friday/Saturday slot with no run (V_CHECK_EXPECTED_RUNS)
+    -- Jobs run Fri 17:00 and Sat 09:00 ET and are overdue 10 h later, so only the weekend needs watching (was hourly, 2026-12-20)
+    SCHEDULE = 'USING CRON 0 4,10,16,22 * * SAT,SUN America/New_York'
+    -- failed job-run rows in the last 24 h, or a due Friday/Saturday slot with no run (V_CHECK_EXPECTED_RUNS)
     IF (EXISTS (SELECT 1 FROM GROCERYDBTPROJECT.GROCERY_OPS.V_CHECK_EXPECTED_RUNS
                 WHERE SEVERITY = 'CRIT' AND PERIOD_TS >= DATEADD(day, -3, CURRENT_TIMESTAMP())))
     THEN
@@ -68,8 +69,9 @@ CREATE OR REPLACE ALERT GROCERYDBTPROJECT.GROCERY_OPS.ALERT_TASK_FAILED
 
 -- 3. Any project resource monitor at or past 75% of its month
 CREATE OR REPLACE ALERT GROCERYDBTPROJECT.GROCERY_OPS.ALERT_BUDGET
-    SCHEDULE = '60 minute'
-    -- Hourly: a GROCERY_* resource monitor at >= 75% of quota (V_CHECK_MONITORS)
+    -- The monitor snapshot is written once a day by the 07:00 sensors, so checking it hourly re-read the same row (2026-12-20)
+    SCHEDULE = 'USING CRON 30 7 * * * America/New_York'
+    -- a GROCERY_* resource monitor at >= 75% of quota (V_CHECK_MONITORS)
     IF (EXISTS (SELECT 1 FROM GROCERYDBTPROJECT.GROCERY_OPS.V_CHECK_MONITORS WHERE METRIC_VALUE >= 75))
     THEN
         CALL GROCERYDBTPROJECT.GROCERY_OPS.SP_RAISE_ALERT('resource_monitor_used', 'cost',

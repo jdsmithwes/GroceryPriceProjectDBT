@@ -10,12 +10,12 @@ are in [ONTOLOGY.md](ONTOLOGY.md); the design review in
 
 | Layer | Object | Built by | Refresh |
 |---|---|---|---|
-| Marts | `GROCERY_MARTS.DBT_*` (19 dynamic tables, incl. `DBT_DIM_BRAND` and `DBT_DIM_PRODUCT_MASTER`; 3 `DBT_MD_REVIEW_*` views) | dbt `models/marts/` | self, 24h lag |
+| Marts | `GROCERY_MARTS.DBT_*` (19 dynamic tables, incl. `DBT_DIM_BRAND` and `DBT_DIM_PRODUCT_MASTER`; 3 `DBT_MD_REVIEW_*` views) | dbt `models/marts/` | on demand: `SP_REFRESH_MARTS()` from `TASK_REFRESH_MARTS`, Sat + Sun 05:30 ET (`Agent/09_on_demand_refresh.sql`); call it after a manual load |
 | Master data | seeds `retailer`, `common_category`, `unit_basis`, `brand_master`, `brand_alias`, `retailer_category_crosswalk` in `GROCERY_RAW.DBT_*`; register in `MASTER_DATA.md` | dbt `seeds/` | on `dbtg seed` |
 | Master data history | `GROCERY_MARTS.MASTER_DATA_HISTORY`, `SP_SNAPSHOT_MASTER_DATA`, `V_MASTER_DATA_CHANGES` | `Snowflake Scripts/Master Data/01_master_data_history.sql` | Sunday task, after the product refresh |
 | Forecast | `GROCERY_ML.PRICE_FORECAST`, `SP_REFRESH_PRICE_FORECAST` | `Snowflake Scripts/Agent/02_forecast.sql` | task, Sundays 06:00 ET |
 | Semantic | `GROCERY_SEMANTIC.DBT_SV_GROCERY_PRICING` (semantic view) | dbt `models/semantic/sv_grocery_pricing.sql` | on `dbtg build` |
-| Search | `GROCERY_SEMANTIC.PRODUCT_SEARCH` over `PRODUCT_SEARCH_SOURCE` | `04_search_and_basket_tool.sql` | table refilled by the Sunday task; service re-indexes within 1 day |
+| Search | `GROCERY_SEMANTIC.PRODUCT_SEARCH` over `PRODUCT_SEARCH_SOURCE` | `04_search_and_basket_tool.sql` | table refilled and index refreshed by the Sunday `TASK_WEEKLY_AFTER_FORECAST` |
 | Basket tool | `GROCERY_SEMANTIC.SP_COMPARE_BASKET(items, zip, max_stores)` | `04_search_and_basket_tool.sql` | — |
 | Agent | `GROCERY_SEMANTIC.GROCERY_VALUE_AGENT` (10 tools) | `05_agent.sql` | — |
 | Product types | `GROCERY_ML.PRODUCT_TYPE`, `SP_LABEL_PRODUCT_TYPES` | `03_product_types.sql` | Sunday task labels new products |

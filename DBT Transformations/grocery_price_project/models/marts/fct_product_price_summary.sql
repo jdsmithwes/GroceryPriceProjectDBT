@@ -1,6 +1,6 @@
 {{ config(
     materialized='dynamic_table',
-    target_lag='24 hours',
+    target_lag='downstream',
     snowflake_warehouse='COMPUTE_WH',
     refresh_mode='FULL'
 ) }}
